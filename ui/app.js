@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id), E=engine(), key=document.querySelector('meta[name=key]').content
 const money=x=>'$'+x.toFixed(x>0&&x<.01?4:2), num=x=>x.toLocaleString('en-US')
-let factoryBudget=20,data,ranking=[],ready=null,chosen=null,inputKey=0,readLimit=1500,repos='',traces='',busy=false,source='sample',timer
+let factoryBudget=20,data,ranking=[],ready=null,chosen=null,inputKey=0,readLimit=1500,repos='',traces='',busy=false,source='sample',timer,demo=false
 const text=(id,t)=>$(id).textContent=t
 const msg=(s,err=false)=>{text('status',s);$('status').className=err?'error':''}
 async function send(op,params={}){
@@ -132,7 +132,7 @@ function drawRows(){
   if(!x.count){tag(r,'td','No eligible build').colSpan=5;continue}
   tag(r,'td',x.affected)
   tag(r,'td',money(x.cost));tag(r,'td',money(x.cost-x.delta))
-  tag(r,'td',(x.delta<0?'−':'')+money(Math.abs(x.delta)),x.delta<0?'loss':'good')
+  tag(r,'td',(x.delta<0?'−':'')+money(Math.abs(x.delta))+(x.cost>0?' · '+Math.abs(x.delta/x.cost*100).toFixed(1)+'%':''),x.delta<0?'loss':'good')
   const b=tag(tag(r,'td'),'button','Verify →');b.disabled=busy;b.onclick=()=>pick(x)
  }
 }
@@ -156,6 +156,16 @@ function lock(disabled){
 }
 async function prepare(){
  if(!chosen)return
+ if(demo){
+  // The demo copy verifies the largest PR of the bundled demo project with two short live sessions.
+  const live=chosen.pr===demo.pr
+  $('mode').hidden=$('check').hidden=true;$('factoryPanel').hidden=$('clonearea').hidden=true
+  text('task','Run the engineer twice on the same ticket, from the same starting code. Only the second session shortens long source reads. Both results face the same seven checks.')
+  text('scopeNote',live?'A constructed project: a race-planning library. This ticket adds one function on top of eight helper modules of mixed sizes · claude-sonnet-5-5 · low effort':'This demo copy runs the live comparison for PR #'+demo.pr+' only, the one with the largest estimated saving. Choose it under Simulate.');$('scopeNote').className=live?'':'notice'
+  text('policy','A PostToolUse hook shortens long text from Read and simple single-file cat commands to a whole line near '+num(readLimit*4)+' characters. It tells the engineer which line to request next. If no paged result reaches the model, the comparison is inconclusive.')
+  text('billing','Two short live sessions at API rates, under a dollar in total.')
+  $('progress').hidden=true;ready=live?{mode:'demo'}:null;lock(!live);return
+ }
  const turn=++inputKey
  const fixture=$('mode').value==='fixture',factory=$('mode').value==='factory'
  $('factoryPanel').hidden=!factory
@@ -166,7 +176,7 @@ async function prepare(){
  $('clonearea').hidden=!(chosen.repo==='monte'&&source==='sample')
  $('progress').hidden=true
  lock(true);ready=null;msg('')
- text('scopeNote','Finding the commit and tests…')
+ text('scopeNote','Finding the commit and tests…');$('scopeNote').className=''
  text('check',fixture?'Run test controls':'Check original and merged code')
  text('billing',fixture?'Controls run without inference. Claude requires a signed-in account.':'Docker runs the tests in temporary copies. The first run may pull a Node image and install dependencies. No model calls until you confirm.')
  try{
@@ -177,7 +187,7 @@ async function prepare(){
  else if(fixture)text('scopeNote','Requires the pinned repository. Leave the path blank to use authenticated GitHub CLI.')
  else text('scopeNote',meta.base+' → '+meta.ref+' · '+meta.count+' test file'+(meta.count===1?'':'s')+' · '+meta.targets+' implementation file'+(meta.targets===1?'':'s')+' · '+meta.kinds.join(', ')+(meta.docker?'':'\nStart Docker Desktop, then click Check original and merged code.'))
  ready=meta;lock(false)
- }catch(e){if(inputKey===turn)text('scopeNote',e.message)}
+ }catch(e){if(inputKey===turn){text('scopeNote','This PR cannot run in this mode. '+e.message);$('scopeNote').className='notice error'}}
 }
 $('mode').onchange=prepare
 $('clone').onchange=prepare
@@ -234,7 +244,14 @@ async function trial(live,apiKey=''){
 }
 on('check',()=>trial(false))
 on('stop',async()=>progress(await send('stop')))
-on('live',()=>{
+on('live',async()=>{
+ if(demo){
+  if(!ready)return
+  const meta={repo:demo.repo,pr:demo.pr,mode:'factory'}
+  progress({busy:true,live:true,limit:readLimit,meta,message:'Starting…'})
+  try{progress(await send('demoRun',{limit:readLimit}))}catch(e){progress({error:e.message,meta,live:true})}
+  return
+ }
  if(!ready)return
  const pr=ready.mode==='pr',factory=ready.mode==='factory'
  $('authBox').hidden=!factory
@@ -262,6 +279,13 @@ on('yes',()=>{
 send('init').then(x=>{
  document.body.classList.toggle('isMac',x.mac)
  repos=x.names.join('\n');$('clone').value=x.names.find(n=>n.endsWith('/monte'))||''
+ if(x.demo){
+  demo=x.demo
+  $('source').options.length=1;$('source').options[0].textContent='race-planner · recorded factory builds'
+  // The profile waits for the button, unless a comparison is already running and the page was reloaded.
+  if(x.job.busy)profile().then(()=>{const row=ranking.find(r=>r.pr===demo.pr);if(row){pick(row);progress(x.job)}})
+  return
+ }
  if(x.job.message&&x.job.busy){text('prTitle','Comparison in progress');$('mode').hidden=true;progress(x.job);tab('trial')}
  else $('run').click()
 }).catch(e=>msg(e.message,true))

@@ -20,6 +20,9 @@ const expand=s=>path.resolve(String(s).trim().replace(/^~(?=\/|$)/,os.homedir())
 const run=promisify(execFile)
 const envKey=()=>localKey(process.env,path.join(root,'.env'))
 let job={busy:false},active,origin
+// A second copy of the app started with --demo works through the bundled demo project: its recorded sessions, then a live pair
+// on its largest PR.
+const demo=process.argv.includes('--demo')&&{repo:'race-planner',pr:12,issue:8}
 const sample=JSON.parse(read('plan.snapshot.json'))
 const discover=()=>{
  const dirs=['~/code','~/Code','~/projects','~/Developer','~/dev','~/repos','~/Documents/GitHub','~','..'].map(expand)
@@ -34,7 +37,7 @@ function rowFor(a){
  return r
 }
 async function api(a){
- if(a.op==='init')return {names,mac,job}
+ if(a.op==='init')return {names,mac,job,demo}
  if(a.op==='job')return job
  if(a.op==='browse'&&mac){
   const command=a.file?'POSIX path of (choose file with prompt "Choose a JavaScript or TypeScript file")':'POSIX path of (choose folder with prompt "Choose a local folder")'
@@ -68,7 +71,12 @@ async function api(a){
  if(a.op==='profile'){
   if(active)throw Error('Wait for the current experiment to finish.')
   current=null;dirsByName.clear();titles.clear()
-  if(a.type==='sample')report=sample
+  if(demo){
+   const recorded=path.join(root,'smoke',demo.repo)
+   if(!fs.existsSync(path.join(recorded,'measures.jsonl')))throw Error('No recorded sessions of the demo project. Run node smoke/record.mjs first.')
+   report=readInput(recorded)
+  }
+  else if(a.type==='sample')report=sample
   else {
     const dirs=[...new Set(a.paths.split('\n').map(x=>x.trim()).filter(Boolean).map(expand))]
     if(!dirs.length)throw Error('Choose a folder first.')
@@ -100,16 +108,37 @@ async function api(a){
    job={busy:true,runs:[],live,limit:a.limit,meta:choice.meta,example:choice.example,message:'Checking the task and test controls…'}
    active=fork('./ui/trial.mjs',[],{silent:true,detached:process.platform!=='win32'})
    const child=active
-   child.stderr.on('data',()=>{})
-   child.stdout.on('data',()=>{})
-   child.on('message',v=>{job={...job,...v}})
-   child.on('error',()=>{job.error='Could not start experiment.'})
-   child.on('close',code=>{if(code&&!job.error)job.error='Experiment stopped.'; job.busy=false;active=null})
+   watch(child,(choice.meta.repo?choice.meta.repo+' #'+choice.meta.pr:'sample')+' · '+(live?'Claude comparison':'test controls, no model calls'))
    child.send({...choice,...extra,live,limit:a.limit})
+   return job
+ }
+ if(a.op==='demoRun'&&demo){
+   if(active)throw Error('Another trial is already running.')
+   const apiKey=envKey()
+   if(!apiKey)throw Error('The demo needs an Anthropic API key in ANTHROPIC_API_KEY or the .env file.')
+   const limit=Number.isInteger(a.limit)&&a.limit>=100&&a.limit<=20000?a.limit:1500
+   job={busy:true,runs:[],live:true,limit,meta:{id:'demo',repo:demo.repo,pr:demo.pr,mode:'factory',limit},example:false,message:'Preparing the demo project…'}
+   active=fork('./ui/trial.mjs',[],{silent:true,detached:process.platform!=='win32'})
+   watch(active,demo.repo+' #'+demo.pr+' · Claude comparison')
+   active.send({demo:true,apiKey,limit})
    return job
  }
  if(a.op==='stop'&&active){job.error='Stopped by user. Prior requests may still count towards usage.';stop();return job}
  throw Error('Action unavailable.')
+}
+function watch(child,label){
+ const log=s=>console.log(new Date().toLocaleTimeString()+'  '+s)
+ log('Started '+label)
+ child.stderr.on('data',d=>process.stderr.write(d))
+ child.stdout.on('data',()=>{})
+ child.on('message',v=>{
+  if(v.error)log('Error: '+v.error)
+  else if(v.message&&v.message!==job.message)log(v.message)
+  if(v.detail&&v.detail!==job.detail)log('Failed command and output:\n'+v.detail)
+  job={...job,...v}
+ })
+ child.on('error',()=>{job.error='Could not start experiment.';log(job.error)})
+ child.on('close',code=>{if(code&&!job.error){job.error='Experiment stopped.';log(job.error)} job.busy=false;active=null;log('Finished')})
 }
 function stop(){
  if(!active)return

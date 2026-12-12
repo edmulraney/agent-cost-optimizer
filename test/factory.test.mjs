@@ -6,7 +6,7 @@ import {route,evidence,localKey} from '../factory/gateway.mjs'
 import {writeFileSync,mkdtempSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join as joinPath} from 'node:path'
-import {assess,discriminates,comparable} from '../factory/run.mjs'
+import {assess,discriminates,comparable,checkHosts} from '../factory/run.mjs'
 import {diagnostic} from '../factory/diagnostics.mjs'
 const content='line 1\nline 2\nline 3\nline 4'
 const read={tool_name:'Read',tool_input:{file_path:'src/a.ts'},tool_response:{type:'text',file:{content,startLine:7,numLines:4,totalLines:100}}}
@@ -70,4 +70,8 @@ test('lint output shows the failed command, strips terminal escapes and limits e
  assert.match(report,/jq: command not found/)
  assert.doesNotMatch(report,/exampleSecret/)
  assert.ok(report.length<3300)
+})
+test('check containers reach Google Fonts plus listed hosts, and malformed entries are dropped',()=>{
+ assert.deepEqual(checkHosts(''),['fonts.googleapis.com','fonts.gstatic.com'])
+ assert.deepEqual(checkHosts('RunDida.com, fonts.gstatic.com  *.evil.com http://x.y localhost'),['fonts.googleapis.com','fonts.gstatic.com','rundida.com'])
 })

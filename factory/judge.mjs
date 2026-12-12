@@ -1,5 +1,5 @@
 import {diagnostic} from './diagnostics.mjs'
-// This runs in a fresh offline container, with the agent's tree mounted read-only.
+// This runs in a fresh container whose only route out is the listed check hosts, with the agent's tree mounted read-only.
 // Start from a clean pre-merge or submitted tree, then restore the merged tests.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -39,10 +39,14 @@ for(const s of vitest.testResults||[])for(const t of s.assertionResults||[]){
 report.cases.sort((a,b)=>a.id.localeCompare(b.id))
 report.gates['Changed unit tests']=u.status===0&&report.cases.length>0&&report.cases.every(x=>x.status==='passed')&&!vitest.numRuntimeErrorTestSuites
 if(kind==='original'||!report.gates['Changed unit tests']){if(kind!=='original')report.detail=diagnostic('pnpm exec vitest run',u);send();process.exit(0)}
+// The factory's own script tests take many minutes and do not exercise the product code, so only the product tests run.
+const ownTest=JSON.parse(fs.readFileSync('package.json','utf8')).scripts?.test||''
+const productOnly=/^\s*(?:\.\/)?(?:\.tinyfactory|factory)\/scripts\/test-factory\.sh\s*&&\s*pnpm\s+(?:-r|--recursive)\s+test\s*$/.test(ownTest)
 for(const [label,script] of [['Lint','lint'],['Types','typecheck'],['Unit suite','test'],['Build','build'],['Browser suite','test:e2e']]){
- const r=run('pnpm',[script])
+ const args=script==='test'&&productOnly?['-r','test']:[script]
+ const r=run('pnpm',args)
  report.gates[label]=r.status===0
- if(r.status!==0){report.detail=diagnostic('pnpm '+script,r);break}
+ if(r.status!==0){report.detail=diagnostic('pnpm '+args.join(' '),r);break}
 }
 if(report.gates['Browser suite']){
  const files=[]

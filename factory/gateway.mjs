@@ -3,9 +3,13 @@ import {request} from 'node:https'
 import {createInterface} from 'node:readline'
 import {readFileSync} from 'node:fs'
 
+export function localSetting(name,env=process.env,file='.env'){
+ let v=String(env[name]||'').trim()
+ if(!v)try{v=(readFileSync(file,'utf8').match(new RegExp('^[ \\t]*(?:export[ \\t]+)?'+name+'[ \\t]*=[ \\t]*([\'"]?)(.*?)\\1[ \\t\\r]*$','m'))||[])[2]||''}catch{}
+ return v.trim()
+}
 export function localKey(env=process.env,file='.env'){
- let v=String(env.ANTHROPIC_API_KEY||'').trim()
- if(!v)try{v=(readFileSync(file,'utf8').match(/^[ \t]*(?:export[ \t]+)?ANTHROPIC_API_KEY[ \t]*=[ \t]*(['"]?)(.*?)\1[ \t\r]*$/m)||[])[2]||''}catch{}
+ const v=localSetting('ANTHROPIC_API_KEY',env,file)
  return /^sk-ant-[a-zA-Z0-9_-]{10,}$/.test(v)?v:''
 }
 

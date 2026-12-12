@@ -4,8 +4,13 @@ import {spawnSync} from 'node:child_process'
 import {invoke} from '../live/run.mjs'
 import {loadSources,createJudge,inputFiles,task} from '../live/monte.mjs'
 import {localJudge,checks,prompt,files} from './exercise.mjs'
-process.once('message',async ({repo,example,live,limit,project,issue,title,spec,apiKey,budget})=>{
+process.once('message',async ({repo,example,live,limit,project,issue,title,spec,apiKey,budget,demo})=>{
  try{
+ if(demo){
+  const {smokeProject}=await import('../smoke/project.mjs'),f=smokeProject({demo:true})
+  try{await runFactory(f.project,f.spec,limit||f.pageTokens,true,apiKey,f.budget,v=>process.send(v))}finally{f.cleanup()}
+  return
+ }
  if(spec){await runFactory(project,spec,limit,live,apiKey,budget,v=>process.send(v));return}
  if(project){
   if(live&&spawnSync('claude',['auth','status'],{encoding:'utf8',timeout:12000}).status!==0)throw Error('Open Claude Code and sign in before starting a live comparison.')

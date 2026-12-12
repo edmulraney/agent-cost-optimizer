@@ -11,7 +11,9 @@
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "start": "node server.mjs"
+    "start": "node server.mjs",
+    "smoke": "node smoke/run.mjs",
+    "demo": "node server.mjs --demo"
   },
   "dependencies": {
     "quickjs-emscripten": "^0.31.0",
