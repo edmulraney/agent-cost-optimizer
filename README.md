@@ -1,32 +1,43 @@
 # Agent Cost Optimiser
 
-Extract the ZIP. Double-click **Start Agent Cost Optimiser.command** on Mac or **Start Windows.cmd** on Windows. Node.js 20+ and npm are required. First launch installs dependencies. Keep the launcher open while using the local app.
+Coding agents pay for every file they open, then pay for it again on every later step, because each step re-sends everything read so far. Agent Cost Optimiser finds that spend in recorded agent sessions, forecasts what paging file reads would save, and then measures it: it runs the same ticket twice, with and without paging, and judges both results with the same tests.
 
-1. **Profile** opens a recorded example. For a ranked list, choose **Local Git repositories**, select a trusted full clone and click **Run profile**. Optionally fetch the sessions branch. The app reads the sessions and measures from Git without switching your working branch. Standalone Claude transcript folders support analysis but lack the PR mapping. Exports without prices cannot generate a dollar forecast.
-2. **Simulate** ranks linked PRs by estimated savings across eligible builds. Try changing the recovery slider from 10% to 40%. The recorded $11.01 example flips from a $0.63 estimated saving to a $0.13 increase. The 150 generated tokens per follow-up and 95% retained-context cache hits are adjustable assumptions. The agent can need another model turn to request each page. Retained context counts again, and caching affects its price.
-3. **Verify** opens the chosen PR. **Check original and merged code** runs tests without a model. **Run with Claude** repeats the controls and, after confirmation, runs up to two new sessions. Results appear here automatically. No file transfer is needed.
+## Run it
 
-## Factory mode with Bash
+Needs Node.js 20+, Docker Desktop running, and an Anthropic API key for the live step.
 
-Select **Factory · Esme with Bash** in Verify. The local clone must have the merged PR, its parent, and the sessions branch with the recorded Esme build. Use the Git repository option and tick **Fetch the sessions branch** when necessary. If several attempts link to one PR, the first eligible build supplies the replay. The forecast may cover multiple attempts.
+```sh
+npm install
+echo "ANTHROPIC_API_KEY=your-key" > .env
+npm start
+```
 
-**Check original and merged code** runs without paid inference. It needs Docker Desktop, space for Node 24 and Chromium, access to npm, and a pnpm project with an unchanged lockfile. The app expects Vitest, changed Playwright specs and a Playwright JSON report at test-results/results.json. Missing services, skipped changed specs or incompatible projects can prevent comparison. The merged code has to pass all seven gates. The pre-merge code has to fail a matching unit test. These controls can take several minutes. Every check prepares fresh copies and installs the project dependencies. Docker may reuse cached layers for the tools, including the pinned jq 1.7.1 that the factory scripts need. If a command fails, expand Failed command and output for the local error excerpt. A skipped check did not run. The checks skip the repository's own factory script tests and run the product tests. Check containers reach Google Fonts, which next build needs, and nothing else. List further public hosts that a project's browser tests read in ACO_CHECK_HOSTS, in the launcher's environment or the .env file, separated by commas. The agent containers stay offline. `npm run smoke` proves every step on a tiny bundled project in under a minute; `node smoke/run.mjs --live` adds two short Claude sessions.
+The app opens in your browser on a bundled demo project.
 
-**Run with Claude** repeats the checks and starts up to two paid Claude Code sessions. The app uses ANTHROPIC_API_KEY from the launcher's environment or from a `.env` file in this folder, and only asks for a key in the local confirmation dialog when it finds neither. The factory experiment uses API billing. The default soft target is $20 per session. Costs can exceed it. Only test trusted projects you have permission to share. The key stays in the local app process and is added to outbound Messages API requests outside the agent containers. The app does not store it. No paid result is bundled.
+1. **Profile**: press **Run profile**. It reads four recorded Claude Code sessions and shows what they cost and how many file reads they made.
+2. **Simulate**: ranks the four PRs by estimated saving. The sliders are the forecast's assumptions.
+3. **Verify**: press **Verify top PR**, then **Run with Claude**. Two live sessions build the same ticket, about 45 seconds and $0.35 in total. The first run also builds a Docker image, which takes a few minutes.
 
-The app extracts the captured ticket thread, including acceptance criteria, and the recorded model. It reads Esme's implementation skill and the workflow's default effort from the merge's first parent. It reconstructs the opening prompt for a local build. Historical checkout, initial file attachments, CI settings, model availability and effort overrides may differ. Both sessions get the same starting files, ticket, tool list, model and effort. They work locally with native Bash, Git, Read, Edit and test commands. The agent and judge run in separate offline containers. No live GitHub actions, external services, publishing or deployment. Model calls travel through the app's local relay.
+Without an API key, `npm run smoke` proves every step except the model calls, for free. `npm test` runs the unit tests.
 
-The baseline hook passes results through. In the second run factory/page.cjs shortens oversized Read and simple single-file cat source responses at a line boundary. The continuation tells Esme the next line. Compound shell commands and test logs stay intact. A workaround or an unused hook can make a comparison inconclusive. The paged-results column gives the maximum number of marked results observed together in retained input. This app never edits the factory workflow.
+## How it works
 
-Independent checks restore the merged test files and project manifests over each submitted tree. The app checks changed unit cases, lint, types, the unit suite, build, the browser suite and changed acceptance specs. It compares test identities for changed unit cases and browser specs, requires matching primary model IDs in the recorded responses, verifies that both agents read the skill and ticket, and looks for paging in actual model inputs before reporting savings. Passing automated tests cannot establish manual acceptance criteria. This measures one pair of local coding sessions. It excludes hosted CI, later fixes and the rest of the factory lifecycle.
+- **Profile** parses Claude Code session transcripts and prices every request, including cache writes and cache reads.
+- **Simulate** replays the recorded file reads against a page size (1,500 tokens by default). It subtracts the cost of the follow-up requests an agent needs when the first page is not enough.
+- **Verify** starts two Claude Code sessions from the same pre-merge code, with the same ticket, model and tools.
+  - The second session has one change: a PostToolUse hook ([factory/page.cjs](factory/page.cjs)) cuts long source-file reads at a line boundary and tells the agent which line to continue from.
+  - Each result is then checked in a separate container against the merged PR's tests: changed unit tests, lint, types, unit suite, build, browser suite and acceptance specs.
+  - A saving is reported only if both sessions pass all seven checks, used the same model, and paged results reached the model. Anything else is reported as inconclusive.
+- **Isolation**: agent containers have no network. Model calls go through a local relay that adds the API key outside the container.
 
-## Restricted alternatives
+## What the demo shows, and what it does not
 
-PR replay requires a clone containing the merge and its first parent, Git, Docker Desktop running locally and a supported test suite. Authenticated GitHub CLI can help resolve the merge and load the issue body. Otherwise the replay uses the ticket title or merge subject. A current issue may differ from its original text. The app copies the merged PR's changed Node, Vitest or shell tests onto the pre-merge source. It checks that they pass after the merge and fail before it. Browser tests, complete CI and acceptance criteria beyond those tests are outside this comparison. Unsupported PRs may be inconclusive.
+- The demo project, `race-planner`, is constructed: a small library whose helper modules are mostly reference data, with the functions at the top. Its engineer instructions tell the agent to open files with the Read tool. Both choices favour paging.
+- The recorded sessions and the live comparison are real Claude sessions. No figure in the app is canned.
+- On the demo's largest PR, live runs measured 55–59% lower cost with all seven checks passing in both sessions.
+- That is one pair of sessions on a favourable project. It is not evidence of the saving on other code, and the forecast in Simulate has not been validated against measured results.
+- The live comparison is wired up for the largest PR only. The other three have recorded sessions but no merged tests to judge against.
 
-Live comparisons require a recent signed-in Claude Code with restricted mode. Only use trusted code you may share. Docker may download Node and dependencies. Claude receives the task, allowed edit paths and requested code. Two fresh Sonnet sessions start with the same pre-merge source and can search, request lines and submit edits to the PR's implementation paths. A separate process runs tests on disposable copies. The app does not change your checkout or publish a PR. Each PR session targets $8 ($16 combined). The optional one-function example for #753 uses seven checks, a pinned clone or authenticated GitHub CLI, and a $5 target per session. Targets can be exceeded. No paid results are included.
+## Your own repository
 
-Both runs use a custom MCP tool defined in live/tools.mjs. The launcher in live/run.mjs disables native Read and Bash for this experiment. Baseline returns all requested text. Paged returns up to 6,000 characters by default (roughly 1,500 tokens) and signals when another page is available. The agent decides whether to continue. A 20-line targeted read can be identical in both runs. Structural lookup, a separate experiment, indexes definitions by name.
-
-The app reports a cost difference only when both solutions pass the same checks, model sets match, usage is within target and paging actually limits a read. A failed baseline stops the comparison early. One pair measures those sessions at API-equivalent rates. It does not establish factory-wide savings. Press **Stop trial** to cancel. Earlier requests may still count.
-
+`node server.mjs` starts the app without the demo. Profile works on any folder of Claude Code session transcripts. The PR ranking needs sessions that are linked to PRs. Verify needs more, and was built around one agent workflow: a pnpm project with Vitest and Playwright tests, a merged PR that changed both, and the recorded session that built it.
