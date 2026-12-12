@@ -1,0 +1,12 @@
+node_modules/
+report*.html
+*.jsonl
+plan*.json
+receipt*.json
+trusted*.json
+exports/
+.env*
+live-result*.json
+!plan.json
+!plan.snapshot.json
+three-results-*.json

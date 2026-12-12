@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "recovery": 0.1,
+  "generated": 150,
+  "hit": 0.95,
+  "repo": "monte",
+  "issue": 598,
+  "pr": 753,
+  "run": "45020781775",
+  "rule": "read",
+  "value": 1500,
+  "overhead": 0,
+  "original": 11.012301899999999,
+  "estimatedSaving": 0.6288205728057609,
+  "budget": 20
+}

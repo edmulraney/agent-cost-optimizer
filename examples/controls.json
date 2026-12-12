@@ -1,0 +1,46 @@
+{
+  "commit": "dcdf97116d2e7803a1d876b409fb7460851bc8df",
+  "reference": {
+    "passed": 7,
+    "total": 7,
+    "results": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "missing": {
+    "passed": 2,
+    "total": 7,
+    "results": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "sample": {
+    "limit": 1500,
+    "full": {
+      "chars": 14035,
+      "reads": 1
+    },
+    "lookup": {
+      "chars": 6000,
+      "reads": 1
+    },
+    "matched": 4,
+    "complete": {
+      "chars": 14035,
+      "reads": 3
+    },
+    "exactReassembly": true
+  }
+}

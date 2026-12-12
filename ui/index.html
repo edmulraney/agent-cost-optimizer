@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Cost Optimiser</title><meta name="key" content="__KEY__">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7f2;color:#123b31;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#10382e;color:white}header>div,main,nav{max-width:1120px;margin:auto;padding:0 26px}
+header>div,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header>div{padding-block:20px;font-size:21px;font-weight:700;letter-spacing:-.6px}
+header span{font-size:13px;letter-spacing:0;color:#c5fb81;font-weight:500}.logo{display:inline-block;border-left:6px solid #c5fb81;height:11px;margin-right:34px;box-shadow:9px -5px #c5fb81,18px -10px #c5fb81}
+nav{display:flex;gap:28px;border-bottom:1px solid #cbdcd1;background:#f5f7f2}
+button,input,select,textarea{font:inherit;border:1px solid #c4d5ca;border-radius:8px;background:white;color:#123b31;padding:10px 14px;max-width:100%;accent-color:#147752}
+button{font-weight:600;font-size:15px;cursor:pointer}button:hover{border-color:#167758;background:#effbe9}button:disabled{opacity:.54;cursor:wait}button.primary{background:#116448;color:white;border-color:transparent}button.primary:hover{background:#10382e}
+nav button{border:none;border-radius:0;padding:16px 0;background:transparent;font-size:15px;color:#536a60;border-bottom:3px solid transparent}nav button.active{color:#095639;border-color:#188357}
+h1,h2,p{margin:0}h1{font-size:clamp(28px,4vw,40px);letter-spacing:-1.5px;line-height:1.15}h2{font-size:21px;letter-spacing:-.55px}
+section{padding:22px 0} #ranked .row{padding:11px 0;border-bottom:1px solid #e0e9dc} #ranked button{padding:5px 0;background:none;border:none;color:#096240} #ranked .row:last-child{border:0} #profile article{padding:16px 21px;margin-top:13px} #profile label{margin-top:9px} #profile .line{margin:11px 0} #profile .big{font-size:48px;margin:5px 0} #profile .hero small{font-size:13px} #profile input[type=range]{margin:1px 0}p,small{color:#526861}p{margin:6px 0 16px}small{display:block;font-size:14px}
+article,details{border:1px solid #d8e1d7;padding:22px 24px;border-radius:14px;background:white;min-width:0;margin-top:16px}details{padding:15px 22px}summary{cursor:pointer;font-weight:600}
+.grid{display:grid;grid-template-columns:1.18fr 1fr;gap:18px}.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.controls>*{min-width:0}.grow{flex:1;min-width:130px}
+label{font-size:14px;font-weight:600;display:block;margin:16px 0 6px}
+input[type=range],textarea{width:100%}input[type=range]{padding:0}.tag{font:bold 12px/1.5 ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase;color:#487264}.hero{background:#10382e;color:#fff;border-color:transparent}.hero .tag,.hero p,.hero small{color:#c9ded4}.big{font-size:clamp(40px,5vw,62px);font-weight:650;line-height:1.2;letter-spacing:-2px;margin:10px 0;color:#c5fb81}.hero button{background:#c5fb81;border:0;color:#10382e}.metric{font-size:30px;font-weight:650;letter-spacing:-1px}.line{border-top:1px solid #d9e0da;margin:16px 0}.hero .line{border-color:#3d6158}
+.bars{margin:15px 0}.track{height:9px;background:#eaf0e9;border-radius:4px;overflow:hidden;margin-top:6px}.track i{display:block;height:100%;background:#218664;border-radius:4px}.bars:nth-child(odd) .track i{background:#547c77}
+#stats{display:flex;gap:18px;flex-wrap:wrap}#stats>div{flex:1;min-width:125px}#status:not(:empty),.notice{margin-top:15px;background:#e4f2de;color:#135638;border-radius:10px;padding:14px 18px;overflow-wrap:anywhere}
+#status.error,.error{color:#973e22;background:#fbe9e1}#delta.negative{color:#ffb492}
+table{width:100%;border-collapse:collapse}td,th{text-align:right;padding:13px 10px;border-bottom:1px solid #d9e0da;white-space:nowrap}th{font-size:13px;color:#436156}td:first-child,th:first-child{text-align:left;padding-left:0}.scroll{overflow:auto}dialog{color:inherit;max-width:min(92vw,520px);border:none;padding:28px;border-radius:15px}dialog::backdrop{background:#08261fc2}
+[hidden]{display:none!important}.mac{display:none}body.isMac .mac{display:inline-block}.muted{font-weight:400;color:#50665b}#chart{margin:20px 0}#tips{color:#466058;margin-top:8px}#costs .bars{font-size:15px;margin:9px 0}#costs .track{height:7px}footer{text-align:center;font-size:13px;color:#526861;padding:0 12px 24px}
+@media(max-width:760px){.grid{grid-template-columns:1fr;gap:0}nav{gap:18px}nav button{font-size:14px}header>div,main,nav{padding-inline:16px}article{padding:18px}header span{font-size:12px}header>div{font-size:18px}.row{gap:7px}}
+#ranked td{padding:9px 12px 9px 0}#ranked button{padding:6px 10px;border:1px solid #c0d6cd;color:#11563d;background:#f0f7ed}.good{color:#137452;font-weight:650}.loss{color:#a44224}#scopeNote{margin-bottom:18px;white-space:pre-line}#extra{font-size:14px;margin-top:12px}#simulate .grid{grid-template-columns:1fr 1fr}#coverage{margin-block:12px}#simulate details{padding:10px 12px}#ranked{max-height:500px}#ranked th{position:sticky;top:0;background:white}#confirm{max-height:90vh;overflow:auto}#progressInfo{padding:10px 0}#simulate input[type=range]{margin:3px 0}#simulate label{margin:10px 0 0}.hero h2{color:white} #prTitle{overflow-wrap:anywhere}
+@media(max-width:760px){#simulate .grid{grid-template-columns:1fr}nav{gap:12px;justify-content:space-between}nav button{font-size:13px}}
+</style></head>
+<body><header><div><div><i class="logo"></i>Agent Cost Optimiser</div><span>● &nbsp; Local workspace</span></div></header>
+<nav><button data-tab="profile" class="active">01 &nbsp; Profile</button><button data-tab="simulate">02 &nbsp; Simulate</button><button data-tab="trial">03 &nbsp; Verify</button></nav>
+<main><div role="status" id="status"></div>
+<section id="profile">
+<h1>Where does the money go?</h1>
+<p>Profile an agent run, then see what changes when it needs more context.</p>
+<article>
+<div class="row"><div class="controls"><select aria-label="Data source" id="source"><option value="sample">Bundled build · 60 requests</option><option value="repo">Local Git repositories</option><option value="traces">Claude transcript folders</option></select></div>
+<button id="run" class="primary">Run profile →</button></div>
+<div id="dirs" hidden><label for="paths">Local folders · one path per line</label><textarea id="paths" rows="3" placeholder="~/code/monte"></textarea><div class="controls"><button class="mac" data-pick="paths">Add folder…</button><label id="fetchlabel"><input id="fetch" type="checkbox"> Fetch the sessions branch from origin first</label></div><small id="tips"></small></div>
+</article>
+<div id="result" hidden>
+<article><div id="stats"></div><small id="excluded"></small></article>
+<div class="grid">
+<article><h2>Where the money goes</h2><div id="costs"></div><small>Estimated spend by source. Output retained on later requests can add to the cost.</small></article>
+<article class="hero"><div class="tag">Potential saving · paged reads</div><div class="big" id="gain"></div><div id="clue"></div><div class="line"></div>
+<h2>Would smaller reads help?</h2><p>Only return one page at a time. If the agent needs more, it can ask for another page and pay to process the context again.</p>
+<button data-tab="simulate">Simulate across PRs →</button></article>
+</div></div>
+<div id="empty" hidden class="notice"></div></section>
+<section id="simulate" hidden>
+<h1>What if we limit each file read?</h1>
+<p>Adjust the policy and choose a pull request to test.</p>
+<div class="grid"><article><div class="row"><h2>Paged reads</h2><button id="reset">Reset</button></div>
+<label class="row" for="limit">Approximate tokens per page <span id="amt"></span></label><input type="range" min="250" max="8000" step="250" value="1500" id="limit">
+<label for="recover" class="row">Shortened results needed in full <span id="recovery"></span></label><input type="range" min="0" max="100" value="10" id="recover">
+<small>We model the size of tool responses. Only a replay can tell us whether the agent needs more code.</small>
+<details><summary>Follow-up assumptions</summary>
+<label for="generated" class="row">Output tokens per extra call <span id="gen"></span></label><input type="range" min="0" max="2000" step="25" value="150" id="generated">
+<label for="hit" class="row">Cache hits on retained input <span id="hitlabel"></span></label><input type="range" min="0" max="100" value="95" id="hit">
+<small>The agent generates a request for another page. The file contents come back as input alongside the retained context. These defaults are assumptions.</small></details></article>
+<article class="hero"><div class="row"><div class="tag">Forecast · all eligible runs</div><small id="percent"></small></div>
+<div class="big" id="delta"></div><div id="forecast"></div><div class="line"></div>
+<small id="simInfo"></small><div id="extra"></div><div class="line"></div><button id="best">Verify top PR →</button></article></div>
+<article><div class="row"><h2>Pull requests by estimated saving</h2><input id="filter" type="search" placeholder="Filter by repo or PR" aria-label="Filter by repo or PR"></div>
+<small id="coverage"></small><div class="scroll" id="ranked"></div></article></section>
+<section id="trial" hidden>
+<h1>Does the saving hold up?</h1>
+<p>Same starting code, model and checks. Only the read limit changes.</p>
+<article><div class="row"><h2 id="prTitle"></h2><button data-tab="simulate">Change PR</button></div><p id="plan"></p>
+<div class="controls"><select id="mode" aria-label="Verification scope"><option value="factory">Factory · Esme with Bash</option><option value="pr">Restricted · changed tests</option><option value="fixture">PR #753 · one function, seven checks</option></select></div>
+<div id="clonearea" hidden><label for="clone">Local repository for PR #753</label><div class="controls"><input class="grow" id="clone" placeholder="~/code/monte"><button class="mac" data-pick="clone">Choose folder…</button><button id="retry">Check repository</button></div></div>
+<p id="task"></p><div id="scopeNote"></div>
+<div id="factoryPanel" hidden>
+<div class="notice"><b>What stays the same</b><br>Recorded ticket thread, model, engineer skill, pre-merge snapshot and automated checks. No pushes, live GitHub or deployments. The prompt is reconstructed.</div>
+<label for="budget">Target spend per session ($)</label><input id="budget" type="number" value="20" min="1" max="50" step="1">
+<small style="margin:8px 0 14px">Both runs face the same tests from the merged PR. Before spending credits, we check that the merged code passes and the old code fails at least one PR unit test. Manual criteria remain unverified.</small>
+</div>
+<div class="controls"><button id="check">Check original and merged code</button><button class="primary" id="live">Run with Claude…</button><button hidden id="stop">Stop trial</button></div>
+<small style="margin-top:12px" id="billing"></small></article>
+<details><summary>How does the read limit work?</summary><p id="policy"></p></details>
+<article id="progress" hidden><h2 id="progressTitle"></h2><p id="progressInfo"></p><details id="failure" hidden><summary>Failed command and output</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:290px;overflow:auto" id="failureLog"></pre></details><div id="outcome" class="scroll"></div><div id="checklist"></div></article>
+</section>
+</main><footer>Agent Cost Optimiser &nbsp; / &nbsp; Local analysis · USD at model rates</footer>
+<dialog id="confirm"><h2>Start two Claude sessions?</h2><p id="consent"></p><p id="cap"></p><div id="authBox" hidden><label for="apiKey">Anthropic API key for this experiment</label><input style="width:100%" type="password" autocomplete="off" spellcheck="false" id="apiKey"><small style="margin:8px 0" id="authHelp"></small><p id="keyProblem" role="alert" style="color:#973e22"></p></div><div class="controls"><button id="no">Cancel</button><button class="primary" id="yes">Start live comparison</button></div></dialog>
+<script src="/app.js"></script></body></html>

@@ -1,0 +1,21 @@
+{
+  "repo": "replace",
+  "issue": 0,
+  "pr": 0,
+  "run": "replace",
+  "ticket": "Original issue text without a solution or tests",
+  "gitDir": "/absolute/path/to/checkout",
+  "base": "REPLACE_BASE_COMMIT",
+  "tests": "REPLACE_TEST_COMMIT",
+  "reference": "REPLACE_REFERENCE_COMMIT",
+  "runnerEnforcesBudget": false,
+  "timeoutMs": 1200000,
+  "runner": [
+    "node",
+    "/absolute/path/to/your-capped-agent.mjs"
+  ],
+  "judge": [
+    "node",
+    "/absolute/path/to/your-test-adapter.mjs"
+  ]
+}

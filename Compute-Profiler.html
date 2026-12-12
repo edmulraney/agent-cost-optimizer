@@ -1,0 +1,1251 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Compute Profiler · Tinyfactory case study</title>
+<style>
+*{box-sizing:border-box}body{--ink:#142622;--muted:#50645f;--line:#dbe3df;--accent:#126344;--lime:#c4f575;--brown:#ab451e;--bg:#f5f7f4;margin:0;background:var(--bg);color:var(--ink);font:15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit;accent-color:var(--accent)}button,select{cursor:pointer}button,select,input[type=number],input[type=date]{padding:9px 14px;background:white;border:1px solid #c7d3cd;border-radius:8px}button{font-weight:550}button:hover,select:hover{border-color:var(--accent)}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #63a7ea}button:disabled{opacity:.55;cursor:default}
+.wrap{max-width:1200px;margin:auto;padding:0 38px}header{background:white;border-bottom:1px solid var(--line)}.row,nav,.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.row{justify-content:space-between}.top{padding:18px 0}.brand{font-weight:700;letter-spacing:-.6px;font-size:20px;gap:9px}.brand svg{width:30px}.brand span{font-size:16px;font-weight:450;color:var(--muted);letter-spacing:-.25px;padding-left:14px;border-left:1px solid var(--line);margin-left:5px}
+nav{gap:28px}nav button{background:none;border:none;padding:10px 1px 13px;border-radius:0;font-size:14px;color:var(--muted);border-bottom:3px solid transparent}nav button.on{border-color:var(--accent);color:var(--accent)}
+main{padding:32px 0 20px}h1,h2,h3,p{margin:0}h1{font-size:34px;letter-spacing:-1.5px;line-height:1.2;font-weight:620}h2{font-size:19px;letter-spacing:-.5px}h3{font-size:16px;letter-spacing:-.2px}.desc,small,.note{color:var(--muted)}.desc{margin-top:6px;font-size:14px}.note,small{font-size:13px;line-height:1.55}.note{margin-top:14px}
+.label{font:600 11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;text-transform:uppercase;letter-spacing:1.1px;color:var(--muted)}.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;font-size:12px;border-radius:6px;font-weight:550;background:#e7f2e9;color:var(--accent)}.dot{height:7px;width:7px;border-radius:50%;display:inline-block;background:currentColor}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.grid.wide{grid-template-columns:1.2fr 1fr}.box,.metrics{background:white;border:1px solid var(--line);border-radius:15px;padding:24px;min-width:0}.metrics{display:grid;grid-template-columns:repeat(4,1fr);padding:20px 0;margin-top:24px}.metric{padding:0 23px;border-left:1px solid var(--line)}.metric:first-child{border:0}.num small{letter-spacing:0}.num{font-size:clamp(25px,2.35vw,36px);letter-spacing:-1px;font-weight:560;margin:4px 0 1px}.stack{display:flex;gap:2px;margin:22px 0 14px;overflow:hidden;height:28px;border-radius:6px}.stack i{display:block;min-width:1px}.swatch{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:right;color:var(--muted);font-weight:500;font-size:12px}td,th{padding:11px 0;white-space:nowrap;text-align:right;border-bottom:1px solid #eaf0eb}td:first-child,th:first-child{text-align:left}td+td,th+th{padding-left:16px}tr:last-child td{border:0}.tight td{padding:7px 0}.scroll{overflow:auto}.inline{color:var(--accent);padding:0;border:none;text-align:left;background:transparent}.inline:hover{text-decoration:underline}.track{height:9px;background:#eef2ef;border-radius:3px;overflow:hidden}.fill{height:100%;border-radius:3px;background:#328962}.repo{margin:21px 0}.repo .row{margin-bottom:7px;font-size:14px}.repo small{margin-left:6px}
+.dark{background:#103e34;color:white;border:none}.dark .note,.dark .label,.dark small,.dark .desc{color:#c3d9d0}.dark .num{color:var(--lime)}.primary{background:var(--accent);color:white;border-color:transparent;font-size:14px}.dark button{background:var(--lime);color:var(--ink);border:none}.gain{color:var(--accent)}.loss{color:var(--brown)}.muted{color:var(--muted)}.mt{margin-top:18px}.field{display:flex;flex-direction:column;gap:8px;margin:17px 0}.field b{font-weight:550;font-size:14px}.field output{font-weight:650;color:var(--accent)}.field select{width:100%;min-width:0}.field input[type=range]{width:100%;margin:3px 0}.line{border-top:1px solid var(--line);margin:18px 0}.dark .line{border-color:#406458}.big{font-size:clamp(38px,4.4vw,62px);line-height:1.2;letter-spacing:-2px;font-weight:500;margin:12px 0}.dark .gain{color:var(--lime)}.dark .loss{color:#ffb398}
+details{border-top:1px solid var(--line);padding:16px 0;color:var(--muted);font-size:13px}summary{cursor:pointer;font-weight:600}details p{max-width:95ch;margin:10px 0}footer{padding:0 0 28px}pre,code{font-family:ui-monospace,monospace;font-size:12px}pre{padding:15px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border-radius:8px}
+@media(max-width:860px){.wrap{padding:0 18px}.grid,.grid.wide{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr;gap:18px 0}.metric:nth-child(3){border:0}.metric{padding:0 15px}.brand span{display:none}.box{padding:18px}h1{font-size:28px}nav{gap:17px}.top{gap:8px}#scope{max-width:48vw;font-size:13px;padding:7px}.brand{font-size:17px}.metric small{font-size:12px}.label{font-size:10px}main{padding-top:23px}}
+@media(max-width:400px){nav{gap:11px}nav button{font-size:13px}.wrap{padding:0 12px}.box{padding:14px}}
+
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:20px 0}.steps>div{border-left:3px solid #8ac4a0;background:#f2f7f3;padding:12px}.steps h2{font-size:24px;letter-spacing:-.7px}.def{display:grid;grid-template-columns:28% 1fr;gap:18px;padding:15px 0;border-bottom:1px solid var(--line);font-size:14px}.def span{color:var(--muted)}.active{background:#def2e2;padding:4px 8px;border-radius:4px}input[type=file]{max-width:100%}.dark .row{gap:4px;font-size:14px}.dark .line{margin:12px 0}.dark .big{font-size:46px;margin:6px 0}
+@media(max-width:800px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.steps h2{font-size:20px}.def{grid-template-columns:1fr;gap:6px}nav{gap:0;justify-content:space-between}nav button{font-size:12px}}
+</style></head><body>
+<header><div class="wrap"><div class="row top">
+<div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#103e34"/><path d="M6 23V12l7 5V9l7 5V6h6v17Z" fill="#c4f575"/></svg>Compute Profiler <span>Tinyfactory case study</span></div>
+<select id="scope" aria-label="Repository"></select></div><nav id="tabs"></nav></div></header>
+<div class="wrap"><main id="root"></main><footer>
+<details><summary>Data coverage and assumptions</summary><div id="coverage"></div>
+<p>Raw ticket summaries in measures.jsonl include review and fix rounds and may count resumed sessions twice. The bundled Monte case uses the reconstructed total. Build costs come from recorded engineer sessions, including some without a merged PR. These overlapping populations must never be added together. Dollar figures value recorded usage at model rates. Subscription charges may differ.</p>
+<p>Cost attribution estimates the first request and tool output carried forward. One token per four characters. New inputs have weight 1, short cache writes 1.25, long writes 2, outputs 5. Cache hits use 0.025 for Fable/Mythos 5.1 and 5.2, 0.05 for Opus/Sonnet 5.5 and 0.1 by default. A reconciled model breakdown sets the main model rate when available. Mixed or unknown models use an approximation. Unattributed usage includes generation, nested agents and other input. Tool categories are inferred from command names.</p>
+<p>Each scenario estimates follow-up requests, cache use and token costs separately. See Metrics for definitions. Large context changes can invalidate these assumptions. No scenario constitutes verified savings. A replay needs an external runner and tests. No requests leave this report.</p>
+</details><div class="row"><small>Local snapshot · No model calls</small><button class="inline" id="download">Export scenario CSV ↓</button></div></footer></div>
+<script id="snapshot" type="application/json">{"runs":[{"repo":"monte","id":"45020781775","role":"esme","issue":598,"pr":753,"at":"2026-11-22T12:55:03Z","usd":11.012301899999999,"requests":60,"input":11063875,"cached":10842390,"base":25838,"first":0.15744779999999997,"parts":{"start":0.4623361999999992,"read":1.3183236197984618,"search":0.04826779656377388,"test":0.137130756138168,"history":0.014666058060239656,"other":0.5882265978883446,"residual":8.443350871551011},"blocks":[["read",1331,0.03672726,0,78529,1],["history",230,0.006346559,0,13570,1],["other",1348,0.03692364,0,78184,2],["history",214,0.005820642,0,12198,3],["read",730,0.01985546,0,41610,3],["read",14270,0.3881335,0,813390,3],["read",8087,0.2183416,0,452872,4],["read",997,0.02691809,0,55832,4],["other",2176,0.05875002,0,121856,4],["read",4912,0.1316373,0,270160,5],["read",5360,0.1436433,0,294800,5],["read",6686,0.1778437,0,361044,6],["other",6593,0.17537,0,356022,6],["other",1840,0.04857295,0,97520,7],["other",3796,0.1002081,0,201188,7],["other",61,0.001596573,0,3172,8],["other",2520,0.0655174,0,128520,9],["read",1036,0.02672085,0,51800,10],["search",1080,0.02764278,0,52920,11],["other",46,0.00116831,0,2208,12],["read",2073,0.05265016,0,99504,12],["other",114,0.002872282,0,5358,13],["test",129,0.003223661,0,5934,14],["read",315,0.007807034,0,14175,15],["other",539,0.01325842,0,23716,16],["read",1820,0.04439916,0,78260,17],["test",149,0.003603732,0,6258,18],["test",1676,0.04021623,0,68716,19],["test",145,0.003450505,0,5800,20],["test",15,0.0003538283,0,585,21],["test",9,0.0002105235,0,342,22],["read",35,0.0008113792,0,1295,23],["read",1007,0.02315688,0,36252,24],["read",627,0.01429341,0,21945,25],["test",1272,0.02873922,0,43248,26],["other",1013,0.02268363,0,33429,27],["test",1183,0.02625593,0,37856,28],["other",194,0.004266466,0,6014,29],["test",11,0.0002396671,0,330,30],["test",22,0.0004741647,0,638,31],["test",288,0.006157785,0,8064,32],["test",12,0.0002542717,0,324,33],["other",4,0.00008314525,0,100,35],["search",256,0.005267689,0,6144,36],["other",81,0.00165024,0,1863,37],["other",828,0.01671995,0,18216,38],["search",520,0.01039782,0,10920,39],["read",272,0.005384588,0,5440,40],["test",267,0.005228809,0,5073,41],["test",170,0.0032954,0,3060,42],["test",255,0.004891061,0,4335,43],["test",173,0.003283897,0,2768,44],["test",59,0.001107629,0,885,45],["search",267,0.004959504,0,3738,46],["test",5,0.00009173941,0,65,47],["test",110,0.00199808,0,1320,48],["test",201,0.003613353,0,2211,49],["other",477,0.008486171,0,4770,50],["other",372,0.006541627,0,3348,51],["other",156,0.002710469,0,1248,52],["other",32,0.0005497307,0,224,53],["other",841,0.0142904,0,5046,54],["other",316,0.005369519,0,1896,54],["history",149,0.002498858,0,745,55],["test",7,0.0001158543,0,28,56],["test",13,0.0002124061,0,39,57],["test",7,0.0001130125,0,14,58],["other",40,0.000637603,0,40,59]],"repeated":0,"compact":false,"excess":0,"failed":false,"duration":2703324,"context":[25838,28389,30253,51914,69496,87655,115057,124704,125302,140793,142876,146185,154386,157904,159444,160457,169281,172573,173724,177174,181863,183259,185139,186039,189952,194525,197072,199210,202045,204067,205389,205727,206576,208070,210346,211513,212204,212802,215145,218963,223260,224231,225275,226099,226989,227588,228224,228529,228976,229666,231387,232453,233086,233849,235885,236432,236754,237014,237301,237566],"price":0.000008,"output":80954,"hitWeight":0.025,"modelSpecific":true}],"tickets":[{"repo":"monte","issue":598,"pr":753,"at":"2026-11-23T04:01:20Z","cost":24.417702199999997,"reconciled":true,"fix":3,"unread":0}],"errors":[]}</script>
+<script>function engine() {
+  const sum = (xs, fn) => xs.reduce((a, x) => a + fn(x), 0)
+  const median = (xs) => {
+    const a = xs.slice().sort((x, y) => x - y)
+    return a.length
+      ? (a[Math.floor(a.length / 2)] + a[Math.floor((a.length - 1) / 2)]) / 2
+      : null
+  }
+  const rules = [
+    {
+      id: 'start',
+      title: 'Trim starting context',
+      unit: 'tokens removed',
+      min: 0,
+      max: 10000,
+      step: 250,
+      value: 2500,
+      desc: 'Remove unused tools or instructions. The first request also includes the task, so removable space needs checking.',
+    },
+    {
+      id: 'read',
+      title: 'Shorten file reads',
+      unit: 'tokens per result',
+      min: 250,
+      max: 8000,
+      step: 250,
+      value: 1500,
+      desc: 'Return the relevant range of a large file first. The model may need a second read.',
+    },
+    {
+      id: 'test',
+      title: 'Condense test logs',
+      unit: 'tokens per result',
+      min: 250,
+      max: 8000,
+      step: 250,
+      value: 750,
+      desc: 'Keep failures and a summary in context. Keep the full log available outside the prompt.',
+    },
+    {
+      id: 'search',
+      title: 'Limit search results',
+      unit: 'tokens per result',
+      min: 250,
+      max: 8000,
+      step: 250,
+      value: 750,
+      desc: 'Show the most relevant matches first. Check that the agent can still locate the right code.',
+    },
+    {
+      id: 'repeat',
+      title: 'Reference repeated results',
+      unit: 'tokens per reference',
+      min: 25,
+      max: 500,
+      step: 25,
+      value: 75,
+      desc: 'When a tool returns identical text for the same input, reference its earlier result. The command still runs.',
+    },
+  ]
+  const defaults = { recovery: 0.1, generated: 150, hit: 0.95 }
+  // Re-fetch is a conditional event. First compute what would happen if each
+  // shortened result were needed in full, then probability-weight those paths.
+  function effect(s, rule, value, overhead = 0, settings = defaults) {
+    const { recovery, generated, hit } = { ...defaults, ...settings }
+    const hitWeight = s.hitWeight ?? 0.1
+    const tokenPrice =
+      s.price ??
+      (s.requests > 1
+        ? (s.parts.start - (s.first ?? 0)) / (s.base * (s.requests - 1) * hitWeight)
+        : s.parts.start / s.base)
+    const tax = (overhead * s.parts.start) / s.base
+    const contextRate = hit * hitWeight + (1 - hit) * 1.25
+    let gross = 0,
+      affected = 0,
+      omitted = 0,
+      carried = 0,
+      allCalls = 0,
+      allContext = 0,
+      allFuture = 0
+    const handle = (size, cap, cost, exposure, at, paginate) => {
+      const d = size - cap
+      if (d <= 0) return
+      affected++
+      omitted += d
+      gross += (cost * d) / size
+      carried += (exposure * d) / size
+      const k = paginate ? Math.ceil(d / cap) : 1
+      allCalls += k
+      // If we need all k pages, the added requests see 0 .. k-1 earlier
+      // pages. The restored bytes are separately put back in the original bill.
+      const prefix = Math.max(
+        0,
+        (s.context?.[at] ?? s.input / s.requests) - d + overhead,
+      )
+      allContext += prefix * k + (paginate ? (cap * k * (k - 1)) / 2 : 0)
+      // The new tool instructions are written once and carried forward.
+      allFuture +=
+        generated * (k * Math.max(0, s.requests - at - 1) + (k * (k - 1)) / 2)
+    }
+    if (rule === 'start')
+      handle(
+        s.base,
+        Math.max(0, s.base - value),
+        s.parts.start,
+        s.base * s.requests,
+        0,
+        false,
+      )
+    else
+      for (const [kind, size, cost, dup, times, position] of s.blocks) {
+        if (rule === 'repeat' ? !dup : kind !== rule) continue
+        const at =
+          position ??
+          Math.max(0, s.requests - Math.round((times ?? size) / size))
+        handle(size, value, cost, times ?? size, at, rule !== 'repeat')
+      }
+    gross = Math.min(gross, s.usd)
+    carried = Math.min(carried, s.input)
+    const calls = allCalls * recovery,
+      turns = calls,
+      extraOutput = turns * generated
+    const extraContext = allContext * recovery
+    const futureInput = allFuture * recovery
+    const reread = extraContext * contextRate * tokenPrice
+    const generation = extraOutput * 5 * tokenPrice
+    const history = (extraOutput * 1.25 + futureInput * hitWeight) * tokenPrice
+    const allPenalty =
+      gross +
+      tokenPrice *
+        (allContext * contextRate +
+          allCalls * generated * 6.25 +
+          allFuture * hitWeight)
+    const restored = gross * recovery
+    const followup = restored + reread + generation + history
+    const projectedInput =
+      s.input -
+      carried * (1 - recovery) +
+      overhead * s.requests +
+      extraContext +
+      futureInput +
+      extraOutput
+    return {
+      delta: gross - tax - followup,
+      gross,
+      affected,
+      tax,
+      omitted,
+      carried,
+      calls,
+      turns,
+      allCalls,
+      restored,
+      followup,
+      extraContext,
+      extraOutput,
+      reread,
+      generation,
+      history,
+      projectedInput,
+      allPenalty,
+    }
+  }
+  const eligible = (s) =>
+    Number.isFinite(s.usd) &&
+    s.usd > 0 &&
+    !s.failed &&
+    !s.compact &&
+    s.base > 0 &&
+    !s.ambiguous
+  function simulate(input, id, value, overhead = 0, assumptions = {}) {
+    const rule = rules.find((x) => x.id === id)
+    if (!rule) throw Error('Unknown scenario')
+    value = value ?? rule.value
+    const { recovery, generated, hit } = { ...defaults, ...assumptions }
+    if (
+      ![value, overhead, generated].every(
+        (v) => Number.isSafeInteger(v) && v >= 0 && v <= 1e7,
+      ) ||
+      (!value && id !== 'start')
+    )
+      throw Error('Invalid token count')
+    if (![recovery, hit].every((v) => Number.isFinite(v) && v >= 0 && v <= 1))
+      throw Error('Use fractions between 0 and 1')
+    const rows = input
+      .filter(eligible)
+      .map((s) => ({
+        s,
+        ...effect(s, id, value, overhead, { recovery, generated, hit }),
+      }))
+      .sort((a, b) => b.delta - a.delta)
+    const cost = sum(rows, (x) => x.s.usd),
+      delta = sum(rows, (x) => x.delta)
+    const keys = [
+      'tax',
+      'gross',
+      'omitted',
+      'carried',
+      'calls',
+      'turns',
+      'allCalls',
+      'restored',
+      'followup',
+      'extraContext',
+      'extraOutput',
+      'reread',
+      'generation',
+      'history',
+      'projectedInput',
+      'allPenalty',
+    ]
+    const totals = Object.fromEntries(
+      keys.map((k) => [k, sum(rows, (x) => x[k])]),
+    )
+    const results = sum(rows, (x) => x.affected)
+    const before = sum(
+      rows,
+      (x) =>
+        x.s.blocks.filter((b) => (id === 'repeat' ? b[3] : b[0] === id)).length,
+    )
+    const threshold =
+      totals.allPenalty > 0
+        ? (totals.gross - totals.tax) / totals.allPenalty
+        : null
+    return {
+      id,
+      value,
+      overhead,
+      recovery,
+      generated,
+      hit,
+      rows,
+      cost,
+      delta,
+      net: cost - delta,
+      pct: cost ? delta / cost : 0,
+      ...totals,
+      threshold,
+      results,
+      before,
+      affected: rows.filter((x) => x.affected > 0).length,
+      win: rows.filter((x) => x.delta > 1e-10).length,
+    }
+  }
+
+  function shortlist(sim, budget = Infinity) {
+    if (!(budget >= 0)) throw Error('Invalid budget')
+    const picked = new Set()
+    return sim.rows.filter(({ s, delta }) => {
+      const key = s.repo + '/' + s.issue
+      if (!s.pr || !s.issue || picked.has(key) || delta <= 0 || s.usd > budget)
+        return false
+      picked.add(key)
+      return true
+    })
+  }
+  function stats(data) {
+    const tickets = data.tickets,
+      runs = data.runs.filter(eligible)
+    const ticketCost = sum(tickets, (t) => t.cost || 0)
+    const unpriced = data.runs.filter((r) => r.usd === null)
+    return {
+      unpricedRequests: sum(unpriced, (r) => r.requests),
+      unpricedInput: sum(unpriced, (r) => r.input),
+      tickets: tickets.length,
+      ticketCost,
+      runs: runs.length,
+      runCost: sum(runs, (r) => r.usd),
+      requests: sum(runs, (r) => r.requests),
+      input: sum(runs, (r) => r.input),
+      cached: sum(runs, (r) => r.cached),
+      duration: sum(runs, (r) => r.duration ?? 0),
+      output: sum(runs, (r) => r.output ?? 0),
+      outputCount: runs.filter((r) => Number.isFinite(r.output)).length,
+      readCount: sum(
+        runs,
+        (r) => r.blocks.filter((x) => x[0] === 'read').length,
+      ),
+      fixes: tickets.filter((t) => t.fix > 0).length,
+      start: median(runs.map((r) => r.base)),
+      median: median(runs.map((r) => r.usd)),
+      medianRequests: median(runs.map((r) => r.requests)),
+      unread: sum(tickets, (t) => t.unread || 0),
+    }
+  }
+  function split(data, cut) {
+    return [false, true].map((after) =>
+      stats(
+        Object.fromEntries(
+          ['tickets', 'runs'].map((k) => [
+            k,
+            data[k].filter((t) => t.at && t.at >= cut === after),
+          ]),
+        ),
+      ),
+    )
+  }
+  return {
+    sum,
+    median,
+    rules,
+    defaults,
+    effect,
+    eligible,
+    simulate,
+    shortlist,
+    stats,
+    split,
+  }
+}
+;
+function makePlan(row, sim, budget) {
+  const { s, delta } = row
+  return {
+    version: 2,
+    recovery: sim.recovery,
+    generated: sim.generated,
+    hit: sim.hit,
+    repo: s.repo,
+    issue: s.issue,
+    pr: s.pr,
+    run: s.id,
+    rule: sim.id,
+    value: sim.value,
+    overhead: sim.overhead,
+    original: s.usd,
+    estimatedSaving: delta,
+    budget,
+  }
+}
+;
+function evaluate(plan, receipt) {
+  if (
+    ![1, 2].includes(plan.version) ||
+    Object.keys(plan).some((k) => plan[k] !== receipt.plan?.[k])
+  )
+    throw Error('Wrong plan or replay settings')
+  if (!(
+    plan.budget > 0 &&
+    plan.estimatedSaving > 0 &&
+    plan.original > 0 &&
+    plan.original >= plan.estimatedSaving
+  ))
+    throw Error('Invalid plan')
+  const { cost, checks } = receipt
+  if (typeof cost !== 'number' || !Number.isFinite(cost) || cost < 0)
+    throw Error('Missing run cost')
+  const saved = plan.original - cost,
+    ratio = saved / plan.estimatedSaving
+  const reason =
+    cost > plan.budget
+      ? 'Replay exceeded budget.'
+      : !['originalFails', 'referencePasses', 'candidatePasses'].every(
+            (k) => checks?.[k] === true,
+          )
+        ? 'The test controls or candidate failed.'
+        : saved <= 0
+          ? 'No realised saving.'
+          : ''
+  return {
+    ok: !reason,
+    reason,
+    saved,
+    ratio,
+    actualFraction: saved / plan.original,
+  }
+}
+;
+function inspectPlan(E, data, plan) {
+  if (
+    ![1, 2].includes(plan.version) ||
+    !Number.isFinite(plan.budget) ||
+    plan.budget <= 0 ||
+    !Number.isInteger(plan.issue) ||
+    !Number.isInteger(plan.pr) ||
+    !Number.isSafeInteger(plan.value) ||
+    !Number.isSafeInteger(plan.overhead) ||
+    !Number.isFinite(plan.original) ||
+    !Number.isFinite(plan.estimatedSaving)
+  )
+    throw Error('Invalid plan fields')
+  const candidates = data.runs.filter(
+    (x) =>
+      x.repo === plan.repo &&
+      x.id === plan.run &&
+      x.issue === plan.issue &&
+      x.pr === plan.pr &&
+      E.eligible(x),
+  )
+  if (candidates.length !== 1)
+    throw Error('Run, issue or PR does not match an eligible build')
+  const options =
+    plan.version === 1
+      ? { recovery: 0 }
+      : { recovery: plan.recovery, hit: plan.hit, generated: plan.generated }
+  const result = E.simulate(
+    candidates,
+    plan.rule,
+    plan.value,
+    plan.overhead,
+    options,
+  )
+  if (
+    Math.abs(result.cost - plan.original) > 1e-7 ||
+    Math.abs(result.delta - plan.estimatedSaving) > 1e-7
+  )
+    throw Error('Recorded cost or estimated saving does not match')
+  if (result.delta <= 0 || plan.budget < result.cost)
+    throw Error('Check the saving and budget')
+  return {
+    status: 'Arithmetic matches the saved run. No agent was run.',
+    run: plan.run,
+    repo: plan.repo,
+    issue: plan.issue,
+    pr: plan.pr,
+    rule: result.id,
+    version: plan.version,
+    original: result.cost,
+    estimated: result.net,
+    saving: result.delta,
+    affected: result.results,
+    fullFollowups: result.allCalls,
+    recovery: result.recovery,
+    expectedExtraTurns: result.turns,
+    budget: plan.budget,
+  }
+}
+;
+;(function app() {
+  const E = engine(),
+    $ = (id) => document.getElementById(id),
+    full = JSON.parse($('snapshot').textContent)
+  const esc = (x) =>
+    String(x)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+  const n = (x) =>
+      x == null ? '—' : x.toLocaleString('en-GB', { maximumFractionDigits: 0 }),
+    usd = (x) =>
+      x == null
+        ? '—'
+        : x.toLocaleString('en-US', { style: 'currency', currency: 'USD' }),
+    pct = (x) => (Number.isFinite(x) ? (100 * x).toFixed(1) + '%' : '—')
+  const amount = (x) =>
+    Math.abs(x) > 0 && Math.abs(x) < 0.01
+      ? '$' + Math.abs(x).toFixed(4)
+      : usd(Math.abs(x))
+  const names = [
+    ...new Set([...full.tickets, ...full.runs].map((t) => t.repo)),
+  ].sort()
+  const pages = ['Profile', 'Simulator', 'Verify', 'Monitor', 'Metrics']
+  const nav = $('tabs'),
+    root = $('root'),
+    scope = $('scope')
+  scope.innerHTML =
+    '<option value="">All repositories</option>' +
+    names.map((x) => `<option>${esc(x)}</option>`).join('')
+  let { recovery, generated, hit } = E.defaults
+  let view = 0,
+    repo = '',
+    rule = 'read',
+    value = 1500,
+    tax = 0,
+    budget = 20,
+    selected = 0,
+    cut = '2026-12-01T19:35:06Z'
+  let data, stats, runs
+  const choose = (name) =>
+    Object.fromEntries(
+      Object.keys(full).map((k) => [
+        k,
+        full[k].filter((t) => !name || name === t.repo),
+      ]),
+    )
+  const heading = (title, desc, badge) =>
+    `<div class="row"><div><h1>${title}</h1><p class="desc">${desc}</p></div><span class="badge"><i class="dot"></i>${badge}</span></div>`
+  const metrics = (list) =>
+    `<div class="metrics">${list.map(([label, val, sub]) => `<div class="metric"><div class="label">${label}</div><div class="num">${val}</div><small>${sub}</small></div>`).join('')}</div>`
+  const tbl = (cols, rows, cl = '') =>
+    `<div class="scroll"><table class="${cl}"><thead><tr>${cols.map((x) => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+  const link = (title, action, arg = '') =>
+    `<button class="inline" data-${action}="${esc(arg)}">${esc(title)} →</button>`
+  const button = (title, action, arg = '') =>
+    `<button class="primary" data-${action}="${esc(arg)}">${title} →</button>`
+  const info = () => E.rules.find((x) => x.id === rule)
+  const scenario = () =>
+    E.simulate(runs, rule, value, tax, { recovery, generated, hit })
+  const result = (x) =>
+    `<span class="${x > 0 ? 'gain' : x < 0 ? 'loss' : 'muted'}">${x < 0 ? '+' : x > 0 ? '−' : ''}${amount(x)}</span>`
+  function profile() {
+    const rows = (repo ? [repo] : names)
+      .map((name) => [name, E.stats(choose(name))])
+      .sort((a, b) => b[1].ticketCost - a[1].ticketCost)
+    const parts = [
+      ['start', 'Starting context', '#23644f'],
+      ['read', 'File reads', '#66ab88'],
+      ['test', 'Test & build logs', '#cbb367'],
+      ['search', 'Search results', '#95a9d5'],
+      ['history', 'Git & GitHub', '#9388b7'],
+      ['other', 'Other tools', '#c68f71'],
+      ['residual', 'Generation & remainder', '#dae2df'],
+    ].map(([k, label, c]) => [label, c, E.sum(runs, (x) => x.parts[k])])
+    const ranked = E.rules
+      .map((r) => [r, E.simulate(runs, r.id)])
+      .sort((a, b) => b[1].delta - a[1].delta)
+    const dates = data.tickets
+      .map((t) => t.at?.slice(0, 10))
+      .filter(Boolean)
+      .sort()
+    const span = dates.length
+      ? 'Tickets merged ' + dates[0] + ' to ' + dates.at(-1)
+      : 'Local transcript export'
+    const [best, score] = ranked[0]
+    root.innerHTML =
+      heading(
+        'Compute profile',
+        `${span} · ${n(rows.length)} ${rows.length === 1 ? 'repository' : 'repositories'}`,
+        'Offline analysis',
+      ) +
+      (stats.unpricedRequests
+        ? '<p class="note">Unpriced exports contain ' +
+          n(stats.unpricedRequests) +
+          ' additional model requests and ' +
+          n(stats.unpricedInput) +
+          ' input tokens. Dollar scenarios require a terminal usage record.</p>'
+        : '') +
+      metrics([
+        [
+          data.tickets.length && data.tickets.every(t => t.reconciled) ? 'Reconciled ticket' : 'Raw ticket totals',
+          data.tickets.length ? usd(stats.ticketCost) : '—',
+          n(stats.tickets) + (stats.tickets === 1 ? ' merged ticket' : ' merged tickets'),
+        ],
+        [
+          'Build sample',
+          usd(stats.runCost),
+          n(stats.runs) + (stats.runs === 1 ? ' eligible session' : ' eligible sessions'),
+        ],
+        ['Model requests', n(stats.requests), 'Main agent only'],
+        [
+          'Cached input',
+          pct(stats.cached / stats.input),
+          n(stats.input) + ' input tokens',
+        ],
+      ]) +
+      `<div class="grid wide"><div class="box"><div class="row"><h2>Where build costs go</h2><span class="label">Estimated split</span></div>
+ <div class="stack">${parts.map(([k, c, s]) => `<i style="background:${c};width:${(100 * s) / (stats.runCost || 1)}%" title="${k} ${usd(s)}"></i>`).join('')}</div>
+ ${tbl(
+   ['Context source', 'Usage', 'Share'],
+   parts.map(([k, c, s]) => [
+     `<span class="swatch" style="background:${c}"></span>${k}`,
+     usd(s),
+     pct(s / stats.runCost),
+   ]),
+   'tight',
+ )}
+ <p class="note">The build sample overlaps with ticket usage. It excludes reviews and fixes, and can include unmerged work.</p></div>
+ <div class="box"><div class="row"><h2>Ticket usage</h2><span class="label">Recorded</span></div>
+ ${rows.map(([r, t]) => `<div class="repo"><div class="row"><div>${link(r, 'repo', r)} <small>${n(t.tickets)} tickets</small></div><b>${usd(t.ticketCost)}</b></div><div class="track"><div class="fill" style="width:${(100 * t.ticketCost) / (stats.ticketCost || 1)}%"></div></div></div>`).join('')}
+ <div class="line"></div><div class="row"><span>Tickets needing a fix</span><b>${n(stats.fixes)} / ${n(stats.tickets)}</b></div>
+ <p class="note">${stats.unread ? `${stats.unread} session records were unreadable in the ticket summaries. ` : ''}${data.tickets.some(t=>t.reconciled) ? 'Monte #598 uses 23 distinct sessions from 26 pre-merge exports.' : 'Historical summaries can count resumed sessions twice.'} Subscription charges may differ.</p>
+ ${repo ? `<div class="mt">${link('Show all repositories', 'repo', '')}</div>` : ''}</div></div>
+ <div class="box dark mt row"><div><div class="label">Largest modelled reduction · ${esc(best.title)}</div><div class="num">${usd(score.delta)} <small> / ${pct(score.pct)} of the build sample</small></div><small>Assumes ${n(score.value)} ${best.unit} and 10% recovery of shortened blocks.</small></div>${button('Inspect scenario', 'rule', best.id)}</div>
+ <div class="box mt"><h2>What to try</h2><p class="desc">Each estimate includes follow-up requests at 10% recovery, 95% cache hits and 150 generated tokens per extra request. Scenarios overlap.</p>
+ ${tbl(
+   ['Change', 'Assumption', 'Affected builds', 'Cost change'],
+   ranked.map(([r, s]) => [
+     link(r.title, 'rule', r.id),
+     n(r.value) + ' ' + r.unit,
+     n(s.affected),
+     result(s.delta),
+   ]),
+ )}</div>`
+  }
+
+  function settings() {
+    const slider = (id, title, x, min, max, step, suffix = '') =>
+      `<label class="field"><div class="row"><b>${title}</b><output id="${id}Out">${n(x)}${suffix}</output></div><input type="range" id="${id}" aria-label="${title}" min="${min}" max="${max}" step="${step}" value="${x}"></label>`
+    return `<select id="rule" aria-label="Change to simulate" style="width:100%">${E.rules.map((r) => `<option value="${r.id}" ${rule === r.id ? 'selected' : ''}>${r.title}</option>`).join('')}</select>
+<p class="note">${info().desc}</p>
+${slider('value', info().unit[0].toUpperCase() + info().unit.slice(1), value, info().min, info().max, info().step)}
+${slider('recovery', rule === 'start' ? 'Builds needing removed context' : 'Shortened results needed in full', Math.round(recovery * 100), 0, 100, 1, '%')}
+<small>Assumption only. ${['start', 'repeat'].includes(rule) ? 'Restoring a block adds one request.' : 'Each missing page adds a tool call and a model request.'}</small>
+<details class="mt"><summary>Prompt, generation and cache assumptions</summary>
+${slider('tax', 'Extra prompt tokens per build', tax, 0, 15000, 100)}
+${slider('generated', 'Output tokens per extra request', generated, 0, 1500, 25)}
+${slider('hit', 'Extra context served from cache', Math.round(hit * 100), 0, 100, 1, '%')}</details>
+<div class="row"><button class="inline" data-reset>Reset</button>${link('Define metrics', 'view', 4)}</div>`
+  }
+  function simulator() {
+    root.innerHTML =
+      heading(
+        'Cost simulator',
+        'See how shorter results affect follow-up work, the amount of context read and total usage.',
+        'Offline estimates',
+      ) +
+      `<div class="grid"><div class="box">${settings()}</div><div id="estimate" class="box dark" aria-live="polite"></div></div>
+ <div class="box mt" id="flow"></div><div class="box mt" id="impact"></div>
+ <div class="box mt"><h2>Builds ranked by net saving</h2><p class="desc">The replay shortlist also requires a linked PR and enough budget.</p><div id="cases"></div></div>`
+    $('rule').onchange = (e) => change(e.target.value)
+    for (const k of ['tax', 'value', 'recovery', 'generated', 'hit'])
+      $(k).oninput = (e) => {
+        const v = +e.target.value
+        if (k === 'tax') tax = v
+        if (k === 'value') value = v
+        if (k === 'recovery') recovery = v / 100
+        if (k === 'generated') generated = v
+        if (k === 'hit') hit = v / 100
+        $(k + 'Out').textContent =
+          n(v) + (['hit', 'recovery'].includes(k) ? '%' : '')
+        estimate()
+      }
+    estimate()
+  }
+  const decimal = (x) => x.toLocaleString('en-GB', { maximumFractionDigits: 2 })
+  function estimate() {
+    const s = scenario(),
+      t = s.threshold
+    const breakeven =
+      t == null
+        ? 'No affected results.'
+        : t <= 0
+          ? 'Prompt overhead uses up the entire saving.'
+          : `Break-even when ${pct(t)} of ${rule === 'start' ? 'trimmed prompts' : 'shortened results'} need restoring.`
+    $('estimate').innerHTML =
+      `<div class="label">Net ${s.delta < 0 ? 'cost increase' : 'saving'} · modelled</div><div class="big ${s.delta < 0 ? 'loss' : 'gain'}">${amount(s.delta)}</div>
+ <p class="desc">${usd(s.cost)} recorded → ${usd(s.net)} simulated · ${pct(Math.abs(s.pct))} ${s.delta >= 0 ? 'lower' : 'higher'}</p>
+ <div class="line"></div>${[
+   ['Gross reduction', '−' + usd(s.gross)],
+   ['Additional prompt', '+' + usd(s.tax)],
+   ['Retrieved content', '+' + usd(s.restored)],
+   ['Context on extra turns', '+' + usd(s.reread)],
+   ['Generation and its carry cost', '+' + usd(s.generation + s.history)],
+ ]
+   .map(([a, b]) => `<div class="row"><span>${a}</span><b>${b}</b></div>`)
+   .join('')}
+ <p class="note">${breakeven}</p><div class="mt">${button('Inspect replay', 'view', 2)}</div>`
+    $('flow').innerHTML =
+      `<div class="row"><h2>How the change propagates</h2><span class="label">${s.affected} affected builds</span></div>
+ <div class="steps">${[
+   ['Shortened blocks', n(s.results)],
+   ['Tokens withheld', n(s.omitted)],
+   ['Extra tool calls', decimal(s.calls)],
+   ['Extra requests', decimal(s.turns)],
+   ['Added context', n(s.extraContext)],
+ ]
+   .map(([a, b]) => `<div><small>${a}</small><h2>${b}</h2></div>`)
+   .join('')}</div>
+ ${tbl(
+   ['Metric', 'Original', 'Scenario', 'Change'],
+   [
+     ...(!['repeat', 'start'].includes(rule)
+       ? [
+           [
+             rule === 'read'
+               ? 'File results'
+               : rule === 'test'
+                 ? 'Test log results'
+                 : 'Search results',
+             s.before,
+             s.before + s.calls,
+           ],
+         ]
+       : []),
+     ['Model requests', stats.requests, stats.requests + s.turns],
+     ['Input token exposures', stats.input, s.projectedInput],
+     ...(stats.outputCount === stats.runs
+       ? [['Output tokens', stats.output, stats.output + s.extraOutput]]
+       : []),
+     [
+       'USD per eligible build',
+       stats.runCost / (stats.runs || 1),
+       s.net / (stats.runs || 1),
+     ],
+   ].map(([label, x, y]) => [
+     label,
+     ...[x, y, y - x].map(
+       (v, i) =>
+         (v > 0 && i === 2 ? '+' : '') +
+         (label.startsWith('USD') ? v.toFixed(4) : decimal(v)),
+     ),
+   ]),
+ )}
+ <p class="note">${n(s.allCalls)} extra tool calls if all omitted content is retrieved. The current setting assumes ${pct(recovery)}. Fractional counts are averages across possible outcomes. Quality, retries, fix rounds and latency require measurement.</p>`
+    const limits =
+      rule === 'start'
+        ? [0, 1000, 2500, 5000, 7500, 10000]
+        : rule === 'repeat'
+          ? [25, 50, 75, 100, 250, 500]
+          : [250, 500, 750, 1500, 3000, 6000, 8000]
+    const rows = [...new Set([...limits, value])]
+      .sort((a, b) => a - b)
+      .map((v) =>
+        v === value
+          ? s
+          : E.simulate(runs, rule, v, tax, { recovery, hit, generated }),
+      )
+    const max = Math.max(0.01, ...rows.map((x) => Math.abs(x.delta)))
+    $('impact').innerHTML =
+      `<div class="row"><h2>Compare settings</h2><span class="label">Same assumptions</span></div><p class="desc">Select a setting to inspect it. Green saves money. Orange costs more.</p>` +
+      tbl(
+        [
+          info().unit,
+          'Extra calls',
+          'Gross saving',
+          'Net cost change',
+          'Impact',
+        ],
+        rows.map((x) => [
+          `<button class="inline ${x.value === value ? 'active' : ''}" data-amount="${x.value}">${n(x.value)} ${x.value === value ? '· selected' : ''}</button>`,
+          decimal(x.calls),
+          usd(x.gross),
+          result(x.delta),
+          `<div class="track" style="min-width:80px"><div class="fill" style="background:${x.delta >= 0 ? '#328962' : '#cb6732'};width:${(100 * Math.abs(x.delta)) / max}%"></div></div>`,
+        ]),
+      )
+    $('cases').innerHTML = tbl(
+      [
+        'Repository',
+        'Ticket',
+        'Extra calls',
+        'Recorded',
+        'Simulated',
+        'Change',
+      ],
+      s.rows
+        .slice(0, 10)
+        .map(({ s: r, delta: d, calls }) => [
+          esc(r.repo),
+          r.issue ? '#' + r.issue : 'Run ' + esc(r.id),
+          decimal(calls),
+          usd(r.usd),
+          usd(r.usd - d),
+          result(d),
+        ]),
+    )
+  }
+
+  function addCheck() {
+    const div = document.createElement('div')
+    div.className = 'box mt'
+    const ex = full.runs.find(
+      (r) =>
+        r.issue === 598 &&
+        r.pr === 753 &&
+        r.repo === 'monte' &&
+        E.eligible(r),
+    )
+    div.innerHTML = `<div class="row"><h2>Check a saved plan</h2><span class="badge">Free · offline</span></div>
+  <p class="desc">Choose your plan JSON ${ex ? 'or check the Monte example' : ''}. Check the ticket, run ID, budget and arithmetic against this snapshot. This does not run an agent or test the code.</p>
+  <div class="row mt"><input aria-label="Upload plan JSON" type="file" accept=".json" id="checkFile">${ex ? '<button class="primary" id="example">Check Monte #598</button>' : ''}</div>
+  <div id="checkResult" role="status"></div>`
+    root.insertBefore(div, root.querySelector('.grid'))
+    const check = (p) => {
+      const a = inspectPlan(E, full, p)
+      const x =
+        full.runs.find((r) => r.id === a.run && r.repo === a.repo) ??
+        full.runs.find((r) => r.id === p.run && r.repo === a.repo)
+      const alt = E.simulate([x], p.rule, p.value, p.overhead, {
+        recovery,
+        hit,
+        generated,
+      })
+      $('checkResult').innerHTML =
+        `<div class="line"></div><h3 class="gain">Plan matches · ${esc(p.repo)} #${p.issue}, PR #${p.pr}</h3>
+      ${tbl(
+        ['Assumptions', 'Expected extra calls', 'Cost', 'Net change'],
+        [
+          [
+            'Plan v' + p.version + ' · ' + pct(a.recovery) + ' recovery',
+            decimal(a.expectedExtraTurns),
+            usd(a.estimated),
+            result(a.saving),
+          ],
+          [
+            'Current behaviour · ' + pct(recovery) + ' recovery',
+            decimal(alt.calls),
+            usd(alt.net),
+            result(alt.delta),
+          ],
+        ],
+      )}
+      <p class="note">${usd(a.original)} recorded · ${usd(a.budget)} replay budget · ${n(a.affected)} shortened blocks · ${n(a.fullFollowups)} extra calls for full recovery. No compute purchased.</p>
+      ${a.repo === 'adverse-media-screen' && a.issue === 27 ? '<p class="note"><b>PR #32 requires a preview with sign-in.</b> Local Playwright tests can return early. A real judge must verify the URL screening assertions ran.</p>' : ''}`
+    }
+    $('checkFile').onchange = async (e) => {
+      try {
+        const f = e.target.files[0]
+        if (!f || f.size > 50000) throw Error('Choose a small plan JSON')
+        check(JSON.parse(await f.text()))
+      } catch (e) {
+        $('checkResult').textContent = e.message
+      }
+    }
+    if (ex)
+      $('example').onclick = () => {
+        try {
+          const reference = E.simulate([ex], 'read', 1500, 0, E.defaults)
+          check({
+            version: 2,
+            ...E.defaults,
+            repo: ex.repo,
+            issue: ex.issue,
+            pr: ex.pr,
+            run: ex.id,
+            rule: 'read',
+            value: 1500,
+            overhead: 0,
+            original: ex.usd,
+            estimatedSaving: reference.delta,
+            budget: 20,
+          })
+        } catch (e) {
+          $('checkResult').textContent = e.message
+        }
+      }
+  }
+  function glossary() {
+    const groups = [
+      [
+        'Recorded workload',
+        [
+          [
+            'Merged ticket / PR',
+            'One record per repository and pull request in measures.jsonl. The most recent row for a PR wins. A run ID identifies a workflow execution.',
+          ],
+          [
+            'Recorded usage',
+            'Ticket estimates include builds, reviews and fixes. Older exports may double-count cumulative sessions. Unpriced records can understate totals. The bundled #598 case reconstructs 23 distinct sessions from 26 pre-merge exports.',
+          ],
+          [
+            'Fix rate',
+            'Tickets with at least one fix round divided by all merged tickets. It does not measure the fraction of unmerged or failed attempts.',
+          ],
+          [
+            'Source traces / eligible builds',
+            'An engineer trace represents one attempt. The build sample keeps priced runs with requests, excluding failed, compacted or ambiguous runs. Traces without readable requests are counted separately. A build can have no linked PR.',
+          ],
+          [
+            'Build sample / USD per eligible build',
+            'Sum of eligible session costs and that sum divided by eligible builds. Includes nested agent costs. Overlaps ticket usage, so never add the two.',
+          ],
+          [
+            'Requests / turns',
+            'Distinct main-agent assistant message IDs with usage. Streamed fragments count once. A request can ask for several tools. Here “turn” means one model request, independent of the CLI turn counter.',
+          ],
+          [
+            'Tool results / file reads',
+            'Nonempty text results with attributable input cost, matched to tool calls by ID. Read includes the Read tool and commands beginning with cat, head, tail, less or sed -n. Compound commands can be misclassified.',
+          ],
+          [
+            'Input token exposures / cache share',
+            'Sum of ordinary input, cache writes and cache hits across main requests. Re-reading a token counts again. Cached input is cache hits divided by that sum.',
+          ],
+          [
+            'Output tokens',
+            'Terminal usage.output_tokens across eligible traces. Shown when all runs report a total. The comparison adds assumed generation for each follow-up request.',
+          ],
+          [
+            'Median starting tokens',
+            'Median size of the first input including tools, instructions and task. The removable share is unknown.',
+          ],
+          [
+            'Monitor',
+            'Groups by transcript save time for sessions and merge time for tickets, before or at/after the UTC timestamp. Median is the middle observation or mean of two central values. Relative change is (after − before) / before. Blank when undefined.',
+          ],
+        ],
+      ],
+      [
+        'Cost attribution',
+        [
+          [
+            'Attribution and share',
+            'Estimates cost of introducing text and carrying it into subsequent requests. Each share divides its cost by the whole build sample. Tool size is characters divided by four, rounded up.',
+          ],
+          [
+            'Input and output prices',
+            'Relative weights for input, short write, long write and output are 1, 1.25, 2 and 5. Cache reads use 0.025 on Fable/Mythos 5.1 and 5.2, 0.05 on Opus/Sonnet 5.5 or 0.1 otherwise. Use the main model’s recorded price where available. The fallback blends prices.',
+          ],
+          [
+            'Starting context / file / test / search / Git / other',
+            'First input and classified results. A result uses its request’s new-input mix, then cache-hit pricing on later turns. Attribution cannot exceed observed input weight on a request. Unassigned cost includes generation, nested agents and other inputs.',
+          ],
+          [
+            'Repeated result',
+            'An identical tool name, full input and output within a session. A reference still runs the tool. The profiler assumes the first answer remains available.',
+          ],
+        ],
+      ],
+      [
+        'Simulator and linked effects',
+        [
+          [
+            'Limit / shortened blocks / affected builds',
+            'For a cap K, each selected result of size N above K is shortened. For starting context, subtract K up to the first request size. An affected build has at least one shortened block.',
+          ],
+          [
+            'Tokens withheld / gross reduction',
+            'Initial text removed, counted once per block. Gross reduction scales each block’s attributed cost by the omitted fraction, including its later appearances.',
+          ],
+          [
+            'Recovery rate',
+            'Assumed fraction of shortened results whose entire missing text is needed again. The illustrative default is 10%. The transcripts cannot reveal how an agent would respond to a different limit.',
+          ],
+          [
+            'Extra tool calls and requests',
+            'For a paged result, full recovery takes ceil(N / K) − 1 calls. Restoring a missing prompt or duplicate takes one lookup. Multiply by the recovery rate for expected calls. Each extra page is requested serially, creating one extra model request.',
+          ],
+          [
+            'Retrieved content',
+            'Recovery rate × gross reduction. Restored blocks regain their original cost, including the later cache reads.',
+          ],
+          [
+            'Added context / extra cache share',
+            'For each extra turn, use context at the original request less omitted text, plus overhead and any earlier pages from that result. The new context defaults to 95% cache hits and 5% short writes. Other results stay at their original sizes in this calculation.',
+          ],
+          [
+            'Generated output and history',
+            'Default 150 additional tokens per follow-up for reasoning and tool instructions. Charge generation, one short cache write, then cache hits on subsequent original requests and later pages of that result.',
+          ],
+          [
+            'Projected input',
+            'Original exposures less unrecovered carried text, plus overhead on all requests, extra context, and new tool instruction history. Assumes unchanged unrelated work.',
+          ],
+          [
+            'Prompt overhead',
+            'Extra instructions on every build, charged in proportion to starting-context cost. Extra turns also see the overhead.',
+          ],
+          [
+            'Net change / break-even',
+            'Gross saving less overhead, recovered content, extra context and generation with its history. Cost change is negative for savings. Break-even recovery = (gross saving − prompt overhead) / full recovery cost. No break-even if the initial change cannot save money.',
+          ],
+          [
+            'Quality and time',
+            'The model does not infer pass rate, extra fixes, deployment success or latency. Verify the original tests, then compare those outcomes on future work. A cheaper modelled run may fail.',
+          ],
+        ],
+      ],
+      [
+        'Verification',
+        [
+          [
+            'Plan / budget',
+            'A JSON description of one selected run. Eligibility needs a unique PR link, positive net saving, and recorded session cost within the budget. Sort by absolute saving. A trusted runner enforces the actual cap.',
+          ],
+          [
+            'Replay payback',
+            'Ceiling of projected replay cost divided by mean net savings across all eligible builds in scope. Depends on future workload matching the sample.',
+          ],
+          [
+            'Checks and realised saving',
+            'Base must fail, reference and candidate must pass the same checks. Realised saving is recorded original cost less replay cost. Divide by original cost for percentage saved, or by estimated savings for the fraction of the prediction realised. A single replay is case-specific.',
+          ],
+        ],
+      ],
+    ]
+    root.innerHTML =
+      heading(
+        'Metric definitions',
+        'Where each number comes from, how it affects cost and what remains unknown.',
+        'Method v2',
+      ) +
+      groups
+        .map(
+          ([name, rows]) =>
+            `<section class="box mt"><h2>${name}</h2>${rows.map(([k, v]) => `<div class="def"><b>${k}</b><span>${v}</span></div>`).join('')}</section>`,
+        )
+        .join('')
+  }
+
+  function verify() {
+    root.innerHTML =
+      heading(
+        'Verify a change',
+        'Pick one past build to rerun. This page only prepares a plan and compares results.',
+        'Plan only',
+      ) +
+      `<div class="grid"><div class="box"><div class="row"><h2>${info().title}</h2>${link('Edit', 'view', 1)}</div><p class="desc">${n(value)} ${info().unit} · ${n(tax)} extra prompt tokens · ${pct(recovery)} recovery · ${generated} tokens per extra turn · ${pct(hit)} cached</p>
+ <label class="field"><b>Replay budget in USD</b><input type="number" min="0" step=".50" value="${budget}" id="budget"></label>
+ <div id="pick"></div><p class="note">Only positive estimates with a linked PR and a historical session cost within budget are listed. Confirm a valid test commit before running. A historical cost cannot guarantee a spending cap. For the smaller Monte task open ComputeWorks-Demo.html.</p></div>
+ <div class="box" id="target"></div></div><div class="box mt"><h2>Check a full-ticket result</h2><p class="desc">Use ComputeWorks-Demo.html for Monte live-result.json. This field accepts a full-ticket adapter receipt. The ticket, run and assumptions must match.</p><input id="receipt" class="mt" type="file" accept=".json"><div id="outcome" class="note" role="status"></div></div>`
+    addCheck()
+    $('budget').oninput = (e) => {
+      budget = Math.max(0, +e.target.value || 0)
+      selected = 0
+      pick()
+    }
+    selected = 0
+    pick()
+  }
+  function pick() {
+    const sim = scenario(),
+      list = sim.delta > 0 ? E.shortlist(sim, budget) : []
+    $('receipt').value = ''
+    $('receipt').disabled = !list.length
+    $('outcome').textContent = ''
+    $('pick').innerHTML = list.length
+      ? `<label class="field"><b>${list.length} candidates by estimated saving</b><select id="candidate">${list.map(({ s, delta }, i) => `<option value="${i}" ${i === selected ? 'selected' : ''}>${esc(s.repo)} #${s.issue} · ${amount(delta)}</option>`).join('')}</select></label>`
+      : 'No candidate. Adjust the budget or choose a scenario with positive net savings.'
+    if (!list.length) {
+      $('target').innerHTML = '<h2>No replay planned</h2>'
+      return
+    }
+    $('candidate').onchange = (e) => {
+      selected = +e.target.value
+      pick()
+    }
+    const { s, delta } = list[selected],
+      plan = makePlan(list[selected], sim, budget)
+    $('target').innerHTML =
+      `<div class="label">Replay target · PR #${s.pr}</div><h2>${esc(s.repo)} · Issue #${s.issue}</h2>
+ <div class="num gain">${amount(delta)} <small>predicted saving (${pct(delta / s.usd)})</small></div>
+ <div class="row"><span>Original session</span><b>${usd(s.usd)}</b></div><div class="row"><span>Predicted replay cost</span><b>${usd(s.usd - delta)}</b></div>
+ <div class="line"></div><p class="note">At the sample’s mean saving of ${amount(sim.delta / sim.rows.length)} per build, the predicted replay cost would take ${n(Math.ceil(((s.usd - delta) * sim.rows.length) / sim.delta))} similar builds to recover.</p>
+ <button class="primary mt" id="savePlan">Download replay plan ↓</button><p class="note">A full-ticket replay requires a separate runner. A single replay tests this case only.</p>`
+    $('savePlan').onclick = () =>
+      save('plan.json', JSON.stringify(plan, null, 2), 'application/json')
+    $('receipt').onchange = async (e) => {
+      try {
+        const f = e.target.files[0]
+        if (!f || f.size > 50000) throw Error('Choose a small JSON receipt')
+        const x = JSON.parse(await f.text())
+        const check = evaluate(plan, x)
+        $('outcome').textContent = check.ok
+          ? `Checks passed. Observed change in estimated cost ${usd(-check.saved)} (${pct(check.actualFraction)} saved). Realised ${pct(check.ratio)} of the estimate on this build.`
+          : 'Rejected. ' + check.reason
+      } catch (err) {
+        $('outcome').textContent = 'Unable to compare. ' + err.message
+      }
+    }
+  }
+  function monitor() {
+    const times = data.runs
+      .map((r) => r.at)
+      .filter(Boolean)
+      .sort()
+    if (times.length && (cut < times[0] || cut > times.at(-1)))
+      cut = times[Math.floor(times.length / 2)]
+    root.innerHTML =
+      heading(
+        'Monitor changes',
+        'Compare actual usage before and after a workflow change. Re-profile to include future runs.',
+        'Observational',
+      ) +
+      `<div class="box mt"><div class="row"><label class="field"><b>Change time · UTC</b><input id="cut" type="datetime-local" step="1" value="${cut.slice(0, 19)}"></label>${names.includes('tinyfactory') && full.tickets.some((t) => t.repo === 'tinyfactory' && t.pr === 906) ? '<button id="preset">Inspect Tinyfactory PR #906</button>' : ''}</div><div id="compare"></div></div>`
+    $('cut').onchange = (e) => {
+      if (e.target.value) {
+        cut =
+          (e.target.value.length === 16
+            ? e.target.value + ':00'
+            : e.target.value) + 'Z'
+        compare()
+      }
+    }
+    if ($('preset'))
+      $('preset').onclick = () => {
+        scope.value = 'tinyfactory'
+        repo = 'tinyfactory'
+        cut = full.tickets.find((t) => t.repo === repo && t.pr === 906).at
+        render()
+      }
+    compare()
+  }
+  function compare() {
+    const [a, b] = E.split(data, cut)
+    const historical =
+      repo === 'tinyfactory' &&
+      cut === '2026-12-01T19:35:06Z' &&
+      a.start &&
+      b.start
+    const rows = [
+      ['Eligible builds', 'runs', n],
+      ['Median starting tokens', 'start', n],
+      ['Median requests', 'medianRequests', n],
+      ['Median build cost', 'median', usd],
+      ['Merged tickets', 'tickets', n],
+      ['Fix rate', null, pct],
+    ]
+    $('compare').innerHTML =
+      (a.start && b.start
+        ? `<div class="label">Median starting context</div><div class="num">${n(a.start)} → ${n(b.start)} tokens</div>`
+        : '<p>Select a date with eligible builds on both sides.</p>') +
+      (historical
+        ? `<div class="note"><b>PR #906 limited tools and disabled auto memory.</b> Its author estimated 6,400 fewer tokens for Fred’s fixed instructions and tools. The observed first request fell by ${n(a.start - b.start)} tokens (${pct((a.start - b.start) / a.start)}). The first request also includes the task.</div>`
+        : '') +
+      tbl(
+        ['Metric', 'Before', 'After', 'Relative change'],
+        rows.map(([label, key, fmt]) => {
+          const [x, y] = [a, b].map((t) => (key ? t[key] : t.fixes / t.tickets))
+          return [
+            label,
+            fmt(x),
+            fmt(y),
+            x && y != null ? pct((y - x) / x) : '—',
+          ]
+        }),
+      ) +
+      `<p class="note">Grouped by transcript save time or PR merge time. Task mix, model, concurrent work and retries can all change. This comparison does not establish causality or equal quality.</p>`
+  }
+  function render() {
+    data = choose(repo)
+    stats = E.stats(data)
+    runs = data.runs.filter(E.eligible)
+    nav.innerHTML = pages
+      .map(
+        (x, i) =>
+          `<button data-view="${i}" class="${view === i ? 'on' : ''}" aria-current="${view === i ? 'page' : 'false'}">${x}</button>`,
+      )
+      .join('')
+    $('coverage').innerHTML =
+      `<p>${n(data.runs.length + data.errors.length)} source traces · ${n(runs.length)} eligible · ${n(data.errors.length)} unreadable or without requests · ${n(data.runs.length - runs.length)} excluded due to errors, missing cost, compaction or ambiguous session totals.</p>`
+    ;[profile, simulator, verify, monitor, glossary][view]()
+  }
+  function change(id) {
+    rule = id
+    value = info().value
+    tax = 0
+    ;({ recovery, generated, hit } = E.defaults)
+    view = 1
+    render()
+  }
+  function save(filename, body, type) {
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(new Blob([body], { type }))
+    a.download = filename
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+  }
+  $('download').onclick = () => {
+    const rows = scenario().rows.map(
+      ({
+        s,
+        delta,
+        affected,
+        omitted,
+        calls,
+        turns,
+        extraContext,
+        extraOutput,
+        projectedInput,
+        gross,
+        followup,
+        tax: charge,
+      }) => [
+        s.repo,
+        s.issue,
+        s.pr,
+        s.id,
+        rule,
+        value,
+        tax,
+        recovery,
+        generated,
+        hit,
+        affected,
+        omitted,
+        calls,
+        turns,
+        extraContext,
+        extraOutput,
+        projectedInput,
+        gross,
+        followup,
+        charge,
+        s.usd,
+        s.usd - delta,
+        delta,
+      ],
+    )
+    const csv = rows
+      .map((a) =>
+        a
+          .map((v) =>
+            typeof v === 'number'
+              ? v
+              : '"' +
+                String(v ?? '')
+                  .replace(/^[=+@-]/, "'$&")
+                  .replaceAll('"', '""') +
+                '"',
+          )
+          .join(','),
+      )
+      .join('\n')
+    save(
+      'scenario.csv',
+      'repo,issue,pr,run,rule,value,overhead,recovery,generated,hit,shortened,initially_omitted,extra_calls,extra_requests,extra_context,extra_output,projected_input,gross_usd,followup_usd,prompt_usd,recorded_usd,estimated_usd,estimated_saving_usd\n' +
+        csv,
+      'text/csv',
+    )
+  }
+  scope.onchange = () => {
+    repo = scope.value
+    render()
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('button')
+    if (!b) return
+    const d = b.dataset
+    if ('amount' in d) {
+      value = +d.amount
+      $('value').value = value
+      $('valueOut').textContent = n(value)
+      estimate()
+      return
+    } else if ('rule' in d || 'reset' in d) change(d.rule || rule)
+    else if ('repo' in d) {
+      scope.value = repo = d.repo
+      render()
+    } else if ('view' in d) {
+      view = +d.view
+      render()
+    } else return
+    window.scrollTo(0, 0)
+  })
+  render()
+})()
+</script></body></html>

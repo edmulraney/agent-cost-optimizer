@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Agent Cost Optimiser</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f9f4;color:#12382f;font:16px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums;--g:#0b392e;--s:#12684e;--m:#49665d;--l:#caf779;--rust:#9c3e17;--border:#d1dfd6}
+h1,h2,p{margin:0}h1{font-size:clamp(28px,3.7vw,50px);line-height:1.07;letter-spacing:-.045em;max-width:940px}h2{font-size:22px;line-height:1.15;letter-spacing:-.035em}
+.wrap{width:min(1080px,91%);margin:auto}header{background:var(--g);color:white}.head,nav,.flex,footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.head{padding:20px 0}.brand{font-size:21px;letter-spacing:-.8px;font-weight:700;display:flex;align-items:center;gap:12px}.bars{width:6px;height:7px;background:var(--l);box-shadow:9px -4px var(--l),18px -8px var(--l);display:inline-block;margin:10px 18px 0 0;position:relative}.bars:before{content:'';position:absolute;bottom:0;left:9px;width:6px;height:10px;background:var(--l);box-shadow:9px 0 var(--l)}
+.tag,.eyebrow{font:600 12px/1.5 ui-monospace,'Courier New',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--s)}.tag{color:var(--l)}
+nav{justify-content:flex-start;gap:30px;border-bottom:1px solid var(--border);margin-bottom:30px}
+button,.import{font:inherit;cursor:pointer;border:1px solid #c4d7ca;border-radius:7px;color:var(--g);background:white;padding:8px 14px;font-size:15px;font-weight:600}
+button:hover,.import:hover{background:#e8f3df}button:focus-visible,input:focus-visible,.import:focus-within{outline:3px solid #41a4d7;outline-offset:3px}
+nav button{background:none;border:0;border-radius:0;border-bottom:3px solid transparent;padding:17px 1px 13px;color:var(--m);font-size:16px}
+nav button[aria-current=page]{border-color:var(--s);color:var(--s)}button.active,.cta,.import{color:white;background:var(--s);border-color:var(--s)}
+.cta:hover,.import:hover,button.active:hover{background:var(--g)}.sub{font-size:18px;color:var(--m);max-width:870px;margin:10px 0 22px}.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;margin:19px 0 18px}
+.panel{background:white;border:1px solid var(--border);padding:26px 28px;border-radius:15px;min-width:0}.deep{background:var(--g);border-color:var(--g);color:white}.deep .eyebrow,.deep .hero{color:var(--l)}.deep p{color:#d6eadd}
+.hero{font-size:clamp(44px,5vw,66px);font-weight:700;letter-spacing:-.05em;line-height:1.1;margin:9px 0 7px}.deep h2{margin-bottom:15px}.fine,small,details{font-size:14px;line-height:1.5;color:var(--m)}.switch{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 18px}.switch button{font-size:14px}
+.track{width:100%;background:#ebf1ea;display:flex;gap:3px;border-radius:6px;overflow:hidden;height:24px;margin-top:8px}.track span{background:#117255;transition:width .1s}.track span+span{background:#54a27f}.track span+span+span{background:#a6ce78}.before{background:#93ada3}.meter{margin-top:18px}.meter b{font-size:19px}.note{margin-top:12px;color:var(--m)}
+.divider{height:1px;background:var(--border);margin:19px 0}.deep .divider{background:#326053}
+h1+div{margin-top:16px}label{display:block;font-weight:600}.br{display:block}input[type=range]{width:100%;height:23px;accent-color:var(--s);margin:10px 0 8px;cursor:pointer}
+.info{background:#e7f0e6;border-radius:9px;padding:17px 21px;display:flex;gap:12px 23px;justify-content:space-between;align-items:center;margin-top:15px}.info p{max-width:76ch}
+footer{margin:28px auto 20px;padding:16px 0;border-top:1px solid var(--border);font-size:13px;color:var(--m)}details{margin-top:17px}summary{cursor:pointer;font-weight:600}details p{max-width:96ch;margin:9px 0}.row{display:flex;justify-content:space-between;align-items:baseline;gap:7px;margin:9px 0}.row strong,.num{font-size:20px}.row b{white-space:nowrap}
+.compare{width:100%;border-collapse:collapse;font-size:16px}th,td{text-align:right;padding:8px 0;border-bottom:1px solid var(--border)}th{font-size:13px;color:var(--m)}td:first-child,th:first-child{text-align:left}.import{position:relative;display:inline-block;overflow:hidden}.import input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}.bad{color:var(--rust)}.deep .bad{color:#ffb899}.deep .soft{color:white}.win{color:var(--s)}[hidden]{display:none!important}code{font-size:.94em}#problem{margin-top:12px;overflow-wrap:anywhere}.badge{margin:5px 0 19px}.control{margin:12px 0}.control i{display:inline-block;width:20px;height:20px;border-radius:4px;background:#dbe5dc;margin-right:4px}.control i.pass{background:#198061}.td{padding:3px 0}
+@media(max-width:740px){.grid{grid-template-columns:1fr;gap:12px}.panel{padding:20px}.tag{font-size:10px}.head{padding:13px 0}.brand{font-size:19px}.wrap{width:92%}nav{gap:0;justify-content:space-between;margin-bottom:24px}nav button{font-size:13px}.sub{font-size:16px}body{font-size:15px}.info{align-items:flex-start;flex-direction:column}.hero{font-size:48px}.compare{font-size:14px}.panel .switch button{padding:8px 11px}footer{margin-top:20px}.switch{gap:6px}.panel .switch{margin-bottom:13px}}
+</style>
+</head>
+<body>
+<header><div class="wrap head"><div class="brand"><span class="bars"></span>Agent Cost Optimiser</div><span class="tag">ComputeWorks &nbsp; / &nbsp; Track 1</span></div></header>
+<div class="wrap">
+<nav aria-label="Demo steps"><button data-step="0">01 &nbsp; Profile</button><button data-step="1">02 &nbsp; Simulate</button><button data-step="2">03 &nbsp; Verify</button></nav>
+<main>
+<section id="lookup">
+<h1>How much of a file does an agent need?</h1>
+<p class="sub">A coding agent needs one function and three constants from a large source file. How much code must it request?</p>
+<div class="grid">
+<div class="panel">
+<div class="eyebrow">Recorded local test &nbsp; / &nbsp; model.ts</div>
+<div class="switch"><button id="short">Find the rule</button><button id="whole">Read the whole file</button></div>
+<div class="meter"><div class="flex"><span>Full read</span><b id="allChars"></b></div><div class="track before"></div></div>
+<div class="meter"><div class="flex"><span>6,000 per page</span><b id="partialChars"></b></div><div class="track" id="segments"></div></div>
+<p class="fine note">Source characters returned by the tool, excluding page labels. One page is roughly 1,500 tokens.</p>
+</div>
+<div class="panel deep" aria-live="polite">
+<div class="eyebrow">Measured &nbsp; / &nbsp; one file lookup</div>
+<div class="hero" id="reduction"></div><h2 id="unit"></h2>
+<p id="lookupText"></p><div class="divider"></div>
+<div class="row"><span>Read calls</span><b id="readCount"></b></div>
+<div class="row"><span>Result</span><b id="match"></b></div>
+</div></div>
+<div class="info"><p>Shorter replies can save context. If the agent asks for more pages, those requests can cost more than the text we removed.</p><button class="cta" data-step="1">Simulate the cost →</button></div>
+<details><summary>What was checked?</summary><p>The local test compares the exact TypeScript declarations for one function and three constants. A second check joins every page and compares the result with the full source. This deliberately narrow example uses a deterministic lookup. It measures payload size only. No model ran.</p></details>
+</section>
+<section id="sim" hidden>
+<h1>When do extra reads wipe out the saving?</h1>
+<p class="sub">One build took 60 main-agent requests. A 1,500-token cap would shorten 7 of the 16 file reads. How often would the agent need the rest?</p>
+<div class="grid">
+<div class="panel">
+<label for="recovery" class="flex"><span>Shortened results needed in full</span><strong id="rec" class="num"></strong></label>
+<input type="range" id="recovery" min="0" max="100" step="1" value="10">
+<div class="switch"><button data-pct="10">10% assumed</button><button data-pct="35">35% break-even</button><button data-pct="40">40%</button></div>
+<div class="divider"></div>
+<div class="row"><span>Gross saving before follow-ups</span><b id="gross"></b></div>
+<div class="row"><span>Expected extra requests</span><b id="calls"></b></div>
+<div class="row"><span>Recovery and follow-up cost</span><b id="penalty"></b></div>
+<p class="fine note">Each extra page adds a model request with the retained context. We assume 95% cache hits and 150 generated tokens for the page request. These are adjustable in the app.</p>
+</div>
+<div class="panel deep" aria-live="polite">
+<div class="eyebrow">Forecast &nbsp; / &nbsp; historical build</div>
+<div class="hero" id="delta"></div><h2 id="direction"></h2>
+<div class="divider"></div>
+<div class="row"><span>Recorded usage at API prices</span><strong id="recorded"></strong></div>
+<div class="row"><span>Simulated with the cap</span><strong id="projected"></strong></div>
+<div class="divider"></div>
+<p id="insight"></p>
+</div></div>
+<div class="info"><p>The simulation predicts cost. It cannot tell us whether the agent can still write the right code. That takes a new experiment.</p><button class="cta" data-step="2">Check the result →</button></div>
+<details><summary>Where did the dollars come from?</summary><p>Claude Code reported $11.0123019 for the engineering build. Repricing Fable 5.2 and Haiku 5.5 usage reproduces that total. The simulator uses $0.20 per million Fable cache reads and $8 per million fresh input tokens. These are API-equivalent values. Subscription charges can differ.</p><p>The full ticket included this build, reviews and fixes. Deduplicating 26 pre-merge exports into 23 sessions revises $26.86 to $24.42. That difference is an accounting correction.</p></details>
+</section>
+<section id="pair" hidden>
+<h1>Does the agent still pass the same tests?</h1>
+<p class="sub">Two fresh sessions implement the same function. One can read whole files. The other gets 6,000 characters at a time. Both face the same seven behavioural checks.</p>
+<div id="out" aria-live="polite"></div>
+<div class="info"><p>Run a comparison in the local Agent Cost Optimiser app under Verify. Both sessions use a custom read tool and have no shell. The app tests their code independently. This offline example only shows the controls.</p></div>
+<details><summary>How is the decision made?</summary><p>Both solutions must pass all seven checks with matching model sets, the cap must take effect and each run must stay within the usage targets. A lower estimated cost wins this comparison only. Cache state, run order and agent variability can affect a single pair.</p><p>The checks use synthetic histories and a fixed clock. One checks that adding later data cannot change an earlier result. They cover one function. No assertion is made about the entire application.</p><p>Receipts are local JSON records. The comparison is recalculated from the counters, but the record is unsigned.</p></details>
+</section>
+</main>
+<footer><span>Agent Cost Optimiser &nbsp; / &nbsp; Build #598 &nbsp; · &nbsp; PR #753</span><span>Local demo &nbsp; · &nbsp; No network or inference</span></footer>
+</div>
+<script id="snapshot" type="application/json">{"runs":[{"repo":"monte","id":"45020781775","role":"esme","issue":598,"pr":753,"at":"2026-11-22T12:55:03Z","usd":11.012301899999999,"requests":60,"input":11063875,"cached":10842390,"base":25838,"first":0.15744779999999997,"parts":{"start":0.4623361999999992,"read":1.3183236197984618,"search":0.04826779656377388,"test":0.137130756138168,"history":0.014666058060239656,"other":0.5882265978883446,"residual":8.443350871551011},"blocks":[["read",1331,0.03672726,0,78529,1],["history",230,0.006346559,0,13570,1],["other",1348,0.03692364,0,78184,2],["history",214,0.005820642,0,12198,3],["read",730,0.01985546,0,41610,3],["read",14270,0.3881335,0,813390,3],["read",8087,0.2183416,0,452872,4],["read",997,0.02691809,0,55832,4],["other",2176,0.05875002,0,121856,4],["read",4912,0.1316373,0,270160,5],["read",5360,0.1436433,0,294800,5],["read",6686,0.1778437,0,361044,6],["other",6593,0.17537,0,356022,6],["other",1840,0.04857295,0,97520,7],["other",3796,0.1002081,0,201188,7],["other",61,0.001596573,0,3172,8],["other",2520,0.0655174,0,128520,9],["read",1036,0.02672085,0,51800,10],["search",1080,0.02764278,0,52920,11],["other",46,0.00116831,0,2208,12],["read",2073,0.05265016,0,99504,12],["other",114,0.002872282,0,5358,13],["test",129,0.003223661,0,5934,14],["read",315,0.007807034,0,14175,15],["other",539,0.01325842,0,23716,16],["read",1820,0.04439916,0,78260,17],["test",149,0.003603732,0,6258,18],["test",1676,0.04021623,0,68716,19],["test",145,0.003450505,0,5800,20],["test",15,0.0003538283,0,585,21],["test",9,0.0002105235,0,342,22],["read",35,0.0008113792,0,1295,23],["read",1007,0.02315688,0,36252,24],["read",627,0.01429341,0,21945,25],["test",1272,0.02873922,0,43248,26],["other",1013,0.02268363,0,33429,27],["test",1183,0.02625593,0,37856,28],["other",194,0.004266466,0,6014,29],["test",11,0.0002396671,0,330,30],["test",22,0.0004741647,0,638,31],["test",288,0.006157785,0,8064,32],["test",12,0.0002542717,0,324,33],["other",4,0.00008314525,0,100,35],["search",256,0.005267689,0,6144,36],["other",81,0.00165024,0,1863,37],["other",828,0.01671995,0,18216,38],["search",520,0.01039782,0,10920,39],["read",272,0.005384588,0,5440,40],["test",267,0.005228809,0,5073,41],["test",170,0.0032954,0,3060,42],["test",255,0.004891061,0,4335,43],["test",173,0.003283897,0,2768,44],["test",59,0.001107629,0,885,45],["search",267,0.004959504,0,3738,46],["test",5,0.00009173941,0,65,47],["test",110,0.00199808,0,1320,48],["test",201,0.003613353,0,2211,49],["other",477,0.008486171,0,4770,50],["other",372,0.006541627,0,3348,51],["other",156,0.002710469,0,1248,52],["other",32,0.0005497307,0,224,53],["other",841,0.0142904,0,5046,54],["other",316,0.005369519,0,1896,54],["history",149,0.002498858,0,745,55],["test",7,0.0001158543,0,28,56],["test",13,0.0002124061,0,39,57],["test",7,0.0001130125,0,14,58],["other",40,0.000637603,0,40,59]],"repeated":0,"compact":false,"excess":0,"failed":false,"duration":2703324,"context":[25838,28389,30253,51914,69496,87655,115057,124704,125302,140793,142876,146185,154386,157904,159444,160457,169281,172573,173724,177174,181863,183259,185139,186039,189952,194525,197072,199210,202045,204067,205389,205727,206576,208070,210346,211513,212204,212802,215145,218963,223260,224231,225275,226099,226989,227588,228224,228529,228976,229666,231387,232453,233086,233849,235885,236432,236754,237014,237301,237566],"price":0.000008,"output":80954,"hitWeight":0.025,"modelSpecific":true}],"tickets":[{"repo":"monte","issue":598,"pr":753,"at":"2026-11-23T04:01:20Z","cost":24.417702199999997,"reconciled":true,"fix":3,"unread":0}],"errors":[],"plan":{"version":2,"recovery":0.1,"generated":150,"hit":0.95,"repo":"monte","issue":598,"pr":753,"run":"45020781775","rule":"read","value":1500,"overhead":0,"original":11.012301899999999,"estimatedSaving":0.6288205728057609,"budget":20},"controls":{"commit":"dcdf97116d2e7803a1d876b409fb7460851bc8df","reference":{"passed":7,"total":7,"results":[true,true,true,true,true,true,true]},"missing":{"passed":2,"total":7,"results":[false,true,false,true,false,false,false]},"sample":{"limit":1500,"full":{"chars":14035,"reads":1},"lookup":{"chars":6000,"reads":1},"matched":4,"complete":{"chars":14035,"reads":3},"exactReassembly":true}}}</script>
+<script>function engine() {
+  const sum = (xs, fn) => xs.reduce((a, x) => a + fn(x), 0)
+  const median = (xs) => {
+    const a = xs.slice().sort((x, y) => x - y)
+    return a.length
+      ? (a[Math.floor(a.length / 2)] + a[Math.floor((a.length - 1) / 2)]) / 2
+      : null
+  }
+  const rules = [
+    {
+      id: 'start',
+      title: 'Trim starting context',
+      unit: 'tokens removed',
+      min: 0,
+      max: 10000,
+      step: 250,
+      value: 2500,
+      desc: 'Remove unused tools or instructions. The first request also includes the task, so removable space needs checking.',
+    },
+    {
+      id: 'read',
+      title: 'Shorten file reads',
+      unit: 'tokens per result',
+      min: 250,
+      max: 8000,
+      step: 250,
+      value: 1500,
+      desc: 'Return the relevant range of a large file first. The model may need a second read.',
+    },
+    {
+      id: 'test',
+      title: 'Condense test logs',
+      unit: 'tokens per result',
+      min: 250,
+      max: 8000,
+      step: 250,
+      value: 750,
+      desc: 'Keep failures and a summary in context. Keep the full log available outside the prompt.',
+    },
+    {
+      id: 'search',
+      title: 'Limit search results',
+      unit: 'tokens per result',
+      min: 250,
+      max: 8000,
+      step: 250,
+      value: 750,
+      desc: 'Show the most relevant matches first. Check that the agent can still locate the right code.',
+    },
+    {
+      id: 'repeat',
+      title: 'Reference repeated results',
+      unit: 'tokens per reference',
+      min: 25,
+      max: 500,
+      step: 25,
+      value: 75,
+      desc: 'When a tool returns identical text for the same input, reference its earlier result. The command still runs.',
+    },
+  ]
+  const defaults = { recovery: 0.1, generated: 150, hit: 0.95 }
+  // Re-fetch is a conditional event. First compute what would happen if each
+  // shortened result were needed in full, then probability-weight those paths.
+  function effect(s, rule, value, overhead = 0, settings = defaults) {
+    const { recovery, generated, hit } = { ...defaults, ...settings }
+    const hitWeight = s.hitWeight ?? 0.1
+    const tokenPrice =
+      s.price ??
+      (s.requests > 1
+        ? (s.parts.start - (s.first ?? 0)) / (s.base * (s.requests - 1) * hitWeight)
+        : s.parts.start / s.base)
+    const tax = (overhead * s.parts.start) / s.base
+    const contextRate = hit * hitWeight + (1 - hit) * 1.25
+    let gross = 0,
+      affected = 0,
+      omitted = 0,
+      carried = 0,
+      allCalls = 0,
+      allContext = 0,
+      allFuture = 0
+    const handle = (size, cap, cost, exposure, at, paginate) => {
+      const d = size - cap
+      if (d <= 0) return
+      affected++
+      omitted += d
+      gross += (cost * d) / size
+      carried += (exposure * d) / size
+      const k = paginate ? Math.ceil(d / cap) : 1
+      allCalls += k
+      // If we need all k pages, the added requests see 0 .. k-1 earlier
+      // pages. The restored bytes are separately put back in the original bill.
+      const prefix = Math.max(
+        0,
+        (s.context?.[at] ?? s.input / s.requests) - d + overhead,
+      )
+      allContext += prefix * k + (paginate ? (cap * k * (k - 1)) / 2 : 0)
+      // The new tool instructions are written once and carried forward.
+      allFuture +=
+        generated * (k * Math.max(0, s.requests - at - 1) + (k * (k - 1)) / 2)
+    }
+    if (rule === 'start')
+      handle(
+        s.base,
+        Math.max(0, s.base - value),
+        s.parts.start,
+        s.base * s.requests,
+        0,
+        false,
+      )
+    else
+      for (const [kind, size, cost, dup, times, position] of s.blocks) {
+        if (rule === 'repeat' ? !dup : kind !== rule) continue
+        const at =
+          position ??
+          Math.max(0, s.requests - Math.round((times ?? size) / size))
+        handle(size, value, cost, times ?? size, at, rule !== 'repeat')
+      }
+    gross = Math.min(gross, s.usd)
+    carried = Math.min(carried, s.input)
+    const calls = allCalls * recovery,
+      turns = calls,
+      extraOutput = turns * generated
+    const extraContext = allContext * recovery
+    const futureInput = allFuture * recovery
+    const reread = extraContext * contextRate * tokenPrice
+    const generation = extraOutput * 5 * tokenPrice
+    const history = (extraOutput * 1.25 + futureInput * hitWeight) * tokenPrice
+    const allPenalty =
+      gross +
+      tokenPrice *
+        (allContext * contextRate +
+          allCalls * generated * 6.25 +
+          allFuture * hitWeight)
+    const restored = gross * recovery
+    const followup = restored + reread + generation + history
+    const projectedInput =
+      s.input -
+      carried * (1 - recovery) +
+      overhead * s.requests +
+      extraContext +
+      futureInput +
+      extraOutput
+    return {
+      delta: gross - tax - followup,
+      gross,
+      affected,
+      tax,
+      omitted,
+      carried,
+      calls,
+      turns,
+      allCalls,
+      restored,
+      followup,
+      extraContext,
+      extraOutput,
+      reread,
+      generation,
+      history,
+      projectedInput,
+      allPenalty,
+    }
+  }
+  const eligible = (s) =>
+    Number.isFinite(s.usd) &&
+    s.usd > 0 &&
+    !s.failed &&
+    !s.compact &&
+    s.base > 0 &&
+    !s.ambiguous
+  function simulate(input, id, value, overhead = 0, assumptions = {}) {
+    const rule = rules.find((x) => x.id === id)
+    if (!rule) throw Error('Unknown scenario')
+    value = value ?? rule.value
+    const { recovery, generated, hit } = { ...defaults, ...assumptions }
+    if (
+      ![value, overhead, generated].every(
+        (v) => Number.isSafeInteger(v) && v >= 0 && v <= 1e7,
+      ) ||
+      (!value && id !== 'start')
+    )
+      throw Error('Invalid token count')
+    if (![recovery, hit].every((v) => Number.isFinite(v) && v >= 0 && v <= 1))
+      throw Error('Use fractions between 0 and 1')
+    const rows = input
+      .filter(eligible)
+      .map((s) => ({
+        s,
+        ...effect(s, id, value, overhead, { recovery, generated, hit }),
+      }))
+      .sort((a, b) => b.delta - a.delta)
+    const cost = sum(rows, (x) => x.s.usd),
+      delta = sum(rows, (x) => x.delta)
+    const keys = [
+      'tax',
+      'gross',
+      'omitted',
+      'carried',
+      'calls',
+      'turns',
+      'allCalls',
+      'restored',
+      'followup',
+      'extraContext',
+      'extraOutput',
+      'reread',
+      'generation',
+      'history',
+      'projectedInput',
+      'allPenalty',
+    ]
+    const totals = Object.fromEntries(
+      keys.map((k) => [k, sum(rows, (x) => x[k])]),
+    )
+    const results = sum(rows, (x) => x.affected)
+    const before = sum(
+      rows,
+      (x) =>
+        x.s.blocks.filter((b) => (id === 'repeat' ? b[3] : b[0] === id)).length,
+    )
+    const threshold =
+      totals.allPenalty > 0
+        ? (totals.gross - totals.tax) / totals.allPenalty
+        : null
+    return {
+      id,
+      value,
+      overhead,
+      recovery,
+      generated,
+      hit,
+      rows,
+      cost,
+      delta,
+      net: cost - delta,
+      pct: cost ? delta / cost : 0,
+      ...totals,
+      threshold,
+      results,
+      before,
+      affected: rows.filter((x) => x.affected > 0).length,
+      win: rows.filter((x) => x.delta > 1e-10).length,
+    }
+  }
+
+  function shortlist(sim, budget = Infinity) {
+    if (!(budget >= 0)) throw Error('Invalid budget')
+    const picked = new Set()
+    return sim.rows.filter(({ s, delta }) => {
+      const key = s.repo + '/' + s.issue
+      if (!s.pr || !s.issue || picked.has(key) || delta <= 0 || s.usd > budget)
+        return false
+      picked.add(key)
+      return true
+    })
+  }
+  function stats(data) {
+    const tickets = data.tickets,
+      runs = data.runs.filter(eligible)
+    const ticketCost = sum(tickets, (t) => t.cost || 0)
+    const unpriced = data.runs.filter((r) => r.usd === null)
+    return {
+      unpricedRequests: sum(unpriced, (r) => r.requests),
+      unpricedInput: sum(unpriced, (r) => r.input),
+      tickets: tickets.length,
+      ticketCost,
+      runs: runs.length,
+      runCost: sum(runs, (r) => r.usd),
+      requests: sum(runs, (r) => r.requests),
+      input: sum(runs, (r) => r.input),
+      cached: sum(runs, (r) => r.cached),
+      duration: sum(runs, (r) => r.duration ?? 0),
+      output: sum(runs, (r) => r.output ?? 0),
+      outputCount: runs.filter((r) => Number.isFinite(r.output)).length,
+      readCount: sum(
+        runs,
+        (r) => r.blocks.filter((x) => x[0] === 'read').length,
+      ),
+      fixes: tickets.filter((t) => t.fix > 0).length,
+      start: median(runs.map((r) => r.base)),
+      median: median(runs.map((r) => r.usd)),
+      medianRequests: median(runs.map((r) => r.requests)),
+      unread: sum(tickets, (t) => t.unread || 0),
+    }
+  }
+  function split(data, cut) {
+    return [false, true].map((after) =>
+      stats(
+        Object.fromEntries(
+          ['tickets', 'runs'].map((k) => [
+            k,
+            data[k].filter((t) => t.at && t.at >= cut === after),
+          ]),
+        ),
+      ),
+    )
+  }
+  return {
+    sum,
+    median,
+    rules,
+    defaults,
+    effect,
+    eligible,
+    simulate,
+    shortlist,
+    stats,
+    split,
+  }
+}
+;
+function compare(a, b, limit) {
+  const spend = a.cost + b.cost
+  const savings = a.cost - b.cost
+  const failures = []
+  if (![a.cost, b.cost, limit].every(n => Number.isFinite(n) && n > 0))
+    failures.push('Invalid usage or target')
+  if (a.passed !== 7 || b.passed !== 7)
+    failures.push('One or both solutions failed the checks')
+  if (!(b.shortened > 0))
+    failures.push('The capped session never encountered the limit')
+  if (!a.models.length || JSON.stringify(a.models) !== JSON.stringify(b.models))
+    failures.push('Different or unknown model sets')
+  if (Math.max(a.cost, b.cost) > Math.floor(limit * 40) / 100)
+    failures.push('A session exceeded its target')
+  if (spend > limit) failures.push('Combined usage exceeded the target')
+  return {
+    spend,
+    comparable: !failures.length,
+    failures,
+    savings: failures.length ? null : savings,
+    savedPercent: failures.length ? null : (100 * savings) / a.cost,
+  }
+}
+;
+function validatePair(r, plan, controls, compare) {
+  if (!r || r.kind !== 'monte-598-domain-pair' || r.source !== controls.commit ||
+      !r.plan || Object.keys(plan).some(k => r.plan[k] !== plan[k]))
+    throw Error('Choose a Monte #598 pair from the corrected plan and pinned commit.')
+  if (r.incomplete || !r.full || !r.capped)
+    throw Error('A session failed or was skipped. There is no complete pair.')
+  const check = x => x && x.total === 7 && Array.isArray(x.results) &&
+    x.results.length === 7 && x.results.every(b => typeof b === 'boolean') &&
+    x.results.filter(Boolean).length === x.passed
+  if (!check(r.reference) || !check(r.missing) ||
+      !['reference','missing'].every(k => r[k].results.every((v,i) => v === controls[k].results[i])))
+    throw Error('The two judge controls do not match.')
+  if (!Number.isFinite(r.budget) || r.budget < 1 || r.budget > plan.budget ||
+      r.capPerRun !== Math.floor(r.budget * 40) / 100)
+    throw Error('Invalid budget settings.')
+  for (const m of [r.full,r.capped]) {
+    if (!check(m) || !Array.isArray(m.models) || !m.models.every(s => typeof s === 'string' && s.length) ||
+        !Number.isFinite(m.cost) || m.cost <= 0 ||
+        !['turns','pages','readCount','inputTokens','outputTokens','durationMs','shortened','readChars']
+          .every(k => Number.isSafeInteger(m[k]) && m[k] >= 0) ||
+        m.turns < 1 || m.readCount < 1 || m.readChars < 1 ||
+        m.pages >= m.readCount || m.shortened > m.readCount)
+      throw Error('A run lacks complete, valid metrics or check results.')
+  }
+  if (r.full.shortened || r.full.pages || r.capped.readChars > r.capped.readCount * 4 * plan.value)
+    throw Error('The full and capped read policies do not match.')
+  return {a:r.full,b:r.capped,result:compare(r.full,r.capped,r.budget)}
+}
+;
+;(function start() {
+  const $ = id => document.getElementById(id)
+  const { runs, controls, plan } = JSON.parse($('snapshot').textContent)
+  const { sample, reference, missing } = controls
+  const money = (x, places = 2) => '$' + x.toFixed(places)
+  const count = x => x.toLocaleString('en-GB')
+  const write = (id, text) => { $(id).textContent = text }
+  function show(step) {
+    ;['lookup','sim','pair'].forEach((id, i) => { $(id).hidden = step !== i })
+    document.querySelectorAll('nav button').forEach((btn,i) => btn.setAttribute('aria-current',i === step ? 'page':'false'))
+    window.scrollTo(0,0)
+  }
+  document.querySelectorAll('[data-step]').forEach(b => { b.onclick = () => show(+b.dataset.step) })
+  function lookup(all) {
+    const a = sample.full, b = all ? sample.complete : sample.lookup
+    $('whole').classList.toggle('active', all)
+    $('short').classList.toggle('active', !all)
+    $('whole').setAttribute('aria-pressed',all)
+    $('short').setAttribute('aria-pressed',!all)
+    write('allChars',count(a.chars))
+    write('partialChars',count(b.chars))
+    $('segments').innerHTML = Array.from({length:b.reads},(_,i) => {
+      const len = Math.min(sample.limit * 4, b.chars - sample.limit * 4 * i)
+      return '<span style="width:'+100*len/a.chars+'%"></span>'
+    }).join('')
+    write('reduction', (100-100*b.chars/a.chars).toFixed(all ? 0 : 1)+'%')
+    write('unit',all ? 'reduction in source text' : 'less source text')
+    write('lookupText',all ? 'Putting the whole file back together returns the same text and takes two extra calls.' : 'The function and all three constants fit on page one. Both reads returned identical declarations.')
+    write('readCount',a.reads+' → '+b.reads)
+    write('match',all ? 'Exact file match' : sample.matched+' / 4 identical')
+  }
+  $('short').onclick = () => lookup(false)
+  $('whole').onclick = () => lookup(true)
+  const E = engine()
+  function simulate(p) {
+    $('recovery').value = p
+    document.querySelectorAll('[data-pct]').forEach(b=>b.classList.toggle('active',+b.dataset.pct===p))
+    const sim = E.simulate(runs,plan.rule,plan.value,0,{...plan,recovery:p/100})
+    const even = Math.abs(sim.delta)<0.005
+    write('rec',p+'%')
+    write('gross',money(sim.gross))
+    write('calls',sim.calls.toFixed(1))
+    write('penalty',money(sim.followup))
+    write('delta',money(Math.abs(sim.delta)))
+    $('delta').className = 'hero '+(even?'soft':sim.delta<0?'bad':'')
+    write('direction', even?'roughly break-even':(Math.abs(sim.pct)*100).toFixed(1)+'% '+(sim.delta<0?'more expensive':'cheaper'))
+    write('recorded',money(sim.cost))
+    write('projected',money(sim.net))
+    write('insight',even?'At roughly 35% recovery, extra requests use up the saving.':sim.delta<0?'Full reads look cheaper here. Test a different limit before spending any model time.':'Worth testing. The saving vanishes if about 35% of shortened results are needed in full.')
+  }
+  $('recovery').oninput = e => simulate(+e.target.value)
+  document.querySelectorAll('[data-pct]').forEach(b=>{b.onclick=()=>simulate(+b.dataset.pct)})
+  const bar = (title,x) => '<div class="row"><span>'+title+'</span><b>'+x.passed+'/7</b></div><div class="control">'+x.results.map(ok=>'<i class="'+(ok?'pass':'')+'"></i>').join('')+'</div>'
+  function empty() {
+    $('out').innerHTML='<div class="grid"><div class="panel"><div class="eyebrow badge">Local test controls</div>'+
+      bar('Reference solution',reference)+bar('Incomplete solution',missing)+
+      '<p class="fine">The checks catch five failures in a deliberately incomplete answer. Neither control is a new agent run.</p></div>'+
+      '<div class="panel deep"><div class="eyebrow">Agent comparison</div><div class="hero soft">Pending</div><h2>No live sessions in this example</h2><p>The lookup used less text. The cost and quality of a new coding run still need to be checked.</p></div></div>'
+  }
+  lookup(false)
+  simulate(10)
+  empty()
+  show(0)
+})()
+</script>
+</body></html>

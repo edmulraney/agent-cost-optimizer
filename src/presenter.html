@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Agent Cost Optimiser</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f9f4;color:#12382f;font:16px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums;--g:#0b392e;--s:#12684e;--m:#49665d;--l:#caf779;--rust:#9c3e17;--border:#d1dfd6}
+h1,h2,p{margin:0}h1{font-size:clamp(28px,3.7vw,50px);line-height:1.07;letter-spacing:-.045em;max-width:940px}h2{font-size:22px;line-height:1.15;letter-spacing:-.035em}
+.wrap{width:min(1080px,91%);margin:auto}header{background:var(--g);color:white}.head,nav,.flex,footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.head{padding:20px 0}.brand{font-size:21px;letter-spacing:-.8px;font-weight:700;display:flex;align-items:center;gap:12px}.bars{width:6px;height:7px;background:var(--l);box-shadow:9px -4px var(--l),18px -8px var(--l);display:inline-block;margin:10px 18px 0 0;position:relative}.bars:before{content:'';position:absolute;bottom:0;left:9px;width:6px;height:10px;background:var(--l);box-shadow:9px 0 var(--l)}
+.tag,.eyebrow{font:600 12px/1.5 ui-monospace,'Courier New',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--s)}.tag{color:var(--l)}
+nav{justify-content:flex-start;gap:30px;border-bottom:1px solid var(--border);margin-bottom:30px}
+button,.import{font:inherit;cursor:pointer;border:1px solid #c4d7ca;border-radius:7px;color:var(--g);background:white;padding:8px 14px;font-size:15px;font-weight:600}
+button:hover,.import:hover{background:#e8f3df}button:focus-visible,input:focus-visible,.import:focus-within{outline:3px solid #41a4d7;outline-offset:3px}
+nav button{background:none;border:0;border-radius:0;border-bottom:3px solid transparent;padding:17px 1px 13px;color:var(--m);font-size:16px}
+nav button[aria-current=page]{border-color:var(--s);color:var(--s)}button.active,.cta,.import{color:white;background:var(--s);border-color:var(--s)}
+.cta:hover,.import:hover,button.active:hover{background:var(--g)}.sub{font-size:18px;color:var(--m);max-width:870px;margin:10px 0 22px}.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;margin:19px 0 18px}
+.panel{background:white;border:1px solid var(--border);padding:26px 28px;border-radius:15px;min-width:0}.deep{background:var(--g);border-color:var(--g);color:white}.deep .eyebrow,.deep .hero{color:var(--l)}.deep p{color:#d6eadd}
+.hero{font-size:clamp(44px,5vw,66px);font-weight:700;letter-spacing:-.05em;line-height:1.1;margin:9px 0 7px}.deep h2{margin-bottom:15px}.fine,small,details{font-size:14px;line-height:1.5;color:var(--m)}.switch{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 18px}.switch button{font-size:14px}
+.track{width:100%;background:#ebf1ea;display:flex;gap:3px;border-radius:6px;overflow:hidden;height:24px;margin-top:8px}.track span{background:#117255;transition:width .1s}.track span+span{background:#54a27f}.track span+span+span{background:#a6ce78}.before{background:#93ada3}.meter{margin-top:18px}.meter b{font-size:19px}.note{margin-top:12px;color:var(--m)}
+.divider{height:1px;background:var(--border);margin:19px 0}.deep .divider{background:#326053}
+h1+div{margin-top:16px}label{display:block;font-weight:600}.br{display:block}input[type=range]{width:100%;height:23px;accent-color:var(--s);margin:10px 0 8px;cursor:pointer}
+.info{background:#e7f0e6;border-radius:9px;padding:17px 21px;display:flex;gap:12px 23px;justify-content:space-between;align-items:center;margin-top:15px}.info p{max-width:76ch}
+footer{margin:28px auto 20px;padding:16px 0;border-top:1px solid var(--border);font-size:13px;color:var(--m)}details{margin-top:17px}summary{cursor:pointer;font-weight:600}details p{max-width:96ch;margin:9px 0}.row{display:flex;justify-content:space-between;align-items:baseline;gap:7px;margin:9px 0}.row strong,.num{font-size:20px}.row b{white-space:nowrap}
+.compare{width:100%;border-collapse:collapse;font-size:16px}th,td{text-align:right;padding:8px 0;border-bottom:1px solid var(--border)}th{font-size:13px;color:var(--m)}td:first-child,th:first-child{text-align:left}.import{position:relative;display:inline-block;overflow:hidden}.import input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}.bad{color:var(--rust)}.deep .bad{color:#ffb899}.deep .soft{color:white}.win{color:var(--s)}[hidden]{display:none!important}code{font-size:.94em}#problem{margin-top:12px;overflow-wrap:anywhere}.badge{margin:5px 0 19px}.control{margin:12px 0}.control i{display:inline-block;width:20px;height:20px;border-radius:4px;background:#dbe5dc;margin-right:4px}.control i.pass{background:#198061}.td{padding:3px 0}
+@media(max-width:740px){.grid{grid-template-columns:1fr;gap:12px}.panel{padding:20px}.tag{font-size:10px}.head{padding:13px 0}.brand{font-size:19px}.wrap{width:92%}nav{gap:0;justify-content:space-between;margin-bottom:24px}nav button{font-size:13px}.sub{font-size:16px}body{font-size:15px}.info{align-items:flex-start;flex-direction:column}.hero{font-size:48px}.compare{font-size:14px}.panel .switch button{padding:8px 11px}footer{margin-top:20px}.switch{gap:6px}.panel .switch{margin-bottom:13px}}
+</style>
+</head>
+<body>
+<header><div class="wrap head"><div class="brand"><span class="bars"></span>Agent Cost Optimiser</div><span class="tag">ComputeWorks &nbsp; / &nbsp; Track 1</span></div></header>
+<div class="wrap">
+<nav aria-label="Demo steps"><button data-step="0">01 &nbsp; Profile</button><button data-step="1">02 &nbsp; Simulate</button><button data-step="2">03 &nbsp; Verify</button></nav>
+<main>
+<section id="lookup">
+<h1>How much of a file does an agent need?</h1>
+<p class="sub">A coding agent needs one function and three constants from a large source file. How much code must it request?</p>
+<div class="grid">
+<div class="panel">
+<div class="eyebrow">Recorded local test &nbsp; / &nbsp; model.ts</div>
+<div class="switch"><button id="short">Find the rule</button><button id="whole">Read the whole file</button></div>
+<div class="meter"><div class="flex"><span>Full read</span><b id="allChars"></b></div><div class="track before"></div></div>
+<div class="meter"><div class="flex"><span>6,000 per page</span><b id="partialChars"></b></div><div class="track" id="segments"></div></div>
+<p class="fine note">Source characters returned by the tool, excluding page labels. One page is roughly 1,500 tokens.</p>
+</div>
+<div class="panel deep" aria-live="polite">
+<div class="eyebrow">Measured &nbsp; / &nbsp; one file lookup</div>
+<div class="hero" id="reduction"></div><h2 id="unit"></h2>
+<p id="lookupText"></p><div class="divider"></div>
+<div class="row"><span>Read calls</span><b id="readCount"></b></div>
+<div class="row"><span>Result</span><b id="match"></b></div>
+</div></div>
+<div class="info"><p>Shorter replies can save context. If the agent asks for more pages, those requests can cost more than the text we removed.</p><button class="cta" data-step="1">Simulate the cost →</button></div>
+<details><summary>What was checked?</summary><p>The local test compares the exact TypeScript declarations for one function and three constants. A second check joins every page and compares the result with the full source. This deliberately narrow example uses a deterministic lookup. It measures payload size only. No model ran.</p></details>
+</section>
+<section id="sim" hidden>
+<h1>When do extra reads wipe out the saving?</h1>
+<p class="sub">One build took 60 main-agent requests. A 1,500-token cap would shorten 7 of the 16 file reads. How often would the agent need the rest?</p>
+<div class="grid">
+<div class="panel">
+<label for="recovery" class="flex"><span>Shortened results needed in full</span><strong id="rec" class="num"></strong></label>
+<input type="range" id="recovery" min="0" max="100" step="1" value="10">
+<div class="switch"><button data-pct="10">10% assumed</button><button data-pct="35">35% break-even</button><button data-pct="40">40%</button></div>
+<div class="divider"></div>
+<div class="row"><span>Gross saving before follow-ups</span><b id="gross"></b></div>
+<div class="row"><span>Expected extra requests</span><b id="calls"></b></div>
+<div class="row"><span>Recovery and follow-up cost</span><b id="penalty"></b></div>
+<p class="fine note">Each extra page adds a model request with the retained context. We assume 95% cache hits and 150 generated tokens for the page request. These are adjustable in the app.</p>
+</div>
+<div class="panel deep" aria-live="polite">
+<div class="eyebrow">Forecast &nbsp; / &nbsp; historical build</div>
+<div class="hero" id="delta"></div><h2 id="direction"></h2>
+<div class="divider"></div>
+<div class="row"><span>Recorded usage at API prices</span><strong id="recorded"></strong></div>
+<div class="row"><span>Simulated with the cap</span><strong id="projected"></strong></div>
+<div class="divider"></div>
+<p id="insight"></p>
+</div></div>
+<div class="info"><p>The simulation predicts cost. It cannot tell us whether the agent can still write the right code. That takes a new experiment.</p><button class="cta" data-step="2">Check the result →</button></div>
+<details><summary>Where did the dollars come from?</summary><p>Claude Code reported $11.0123019 for the engineering build. Repricing Fable 5.2 and Haiku 5.5 usage reproduces that total. The simulator uses $0.20 per million Fable cache reads and $8 per million fresh input tokens. These are API-equivalent values. Subscription charges can differ.</p><p>The full ticket included this build, reviews and fixes. Deduplicating 26 pre-merge exports into 23 sessions revises $26.86 to $24.42. That difference is an accounting correction.</p></details>
+</section>
+<section id="pair" hidden>
+<h1>Does the agent still pass the same tests?</h1>
+<p class="sub">Two fresh sessions implement the same function. One can read whole files. The other gets 6,000 characters at a time. Both face the same seven behavioural checks.</p>
+<div id="out" aria-live="polite"></div>
+<div class="info"><p>Run a comparison in the local Agent Cost Optimiser app under Verify. Both sessions use a custom read tool and have no shell. The app tests their code independently. This offline example only shows the controls.</p></div>
+<details><summary>How is the decision made?</summary><p>Both solutions must pass all seven checks with matching model sets, the cap must take effect and each run must stay within the usage targets. A lower estimated cost wins this comparison only. Cache state, run order and agent variability can affect a single pair.</p><p>The checks use synthetic histories and a fixed clock. One checks that adding later data cannot change an earlier result. They cover one function. No assertion is made about the entire application.</p><p>Receipts are local JSON records. The comparison is recalculated from the counters, but the record is unsigned.</p></details>
+</section>
+</main>
+<footer><span>Agent Cost Optimiser &nbsp; / &nbsp; Build #598 &nbsp; · &nbsp; PR #753</span><span>Local demo &nbsp; · &nbsp; No network or inference</span></footer>
+</div>
+<script id="snapshot" type="application/json">__DATA__</script>
+<script>__CODE__</script>
+</body></html>
