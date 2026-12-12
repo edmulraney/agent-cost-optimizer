@@ -10,3 +10,4 @@ live-result*.json
 !plan.json
 !plan.snapshot.json
 three-results-*.json
+!smoke/race-planner/measures.jsonl
